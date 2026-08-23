@@ -68,16 +68,16 @@ export default function Hero({ onRegister, onTrack }) {
 
         {/* Action Button Row */}
         <div style={{ display: "flex", gap: 12, marginTop: 18, flexWrap: "wrap", alignItems: "center" }}>
-          <button
-            type="button"
-            onClick={onRegister}
-            className="btn-primary"
-            style={{ padding: "10px 20px", fontSize: 14 }}
-          >
-          
-          
+         <button
+  type="button"
+  onClick={onRegister}
+  className="btn-primary"
+  style={{ padding: "10px 20px", fontSize: 14 }}
+>
+  📝 Register New Complaint
+</button>
 
-          <button
+<button
             type="button"
             onClick={onTrack}
             className="btn-secondary"

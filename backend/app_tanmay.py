@@ -1,12 +1,14 @@
 from flask import Flask, request, jsonify
+from flask_cors import CORS
 import sqlite3
 from datetime import datetime
 
-from classifier import predict_category      # Suyash
-from scoring import confidence_score, recoverability_score  # Aryan
-from routing import route_department          # Tanmay
+from classifier import predict_category
+from scoring import confidence_score, recoverability_score
+from routing import route_department
 
 app = Flask(__name__)
+CORS(app)
 
 DB_NAME = "routeiq_tanmay.db"
 
@@ -43,8 +45,13 @@ def submit_complaint():
     amount = data.get("amount", 0)
     txn_id = data.get("txn_id", "")
 
-    # Generate case ID
-    case_id = f"RIQ-{datetime.now().year}-{datetime.now().strftime('%H%M%S')}"
+       # Generate case ID
+    conn = sqlite3.connect(DB_NAME)
+    cursor = conn.execute("SELECT COUNT(*) FROM complaints")
+    case_number = cursor.fetchone()[0] + 1
+    conn.close()
+
+    case_id = f"RIQ{datetime.now().year}-{case_number:03d}"
 
     # ---------------------------------
     # 1. CLASSIFIER - Suyash
@@ -56,7 +63,7 @@ def submit_complaint():
     # 2. SCORING - Aryan
     # ---------------------------------
 
-    pattern_score = confidence_score(
+    pattern_score, matched_indicators = confidence_score(
         description,
         amount,
         category
@@ -72,7 +79,6 @@ def submit_complaint():
     # ---------------------------------
 
     department = route_department(category)
-
     # Timestamp
     timestamp = datetime.now().isoformat()
 
@@ -125,6 +131,7 @@ def submit_complaint():
         "category": category,
         "confidence_score": round(float(model_confidence), 2),
         "pattern_score": pattern_score,
+        "matched_indicators": matched_indicators,
         "recoverability_score": recoverability_label,
         "department": department,
         "timestamp": timestamp
@@ -166,7 +173,22 @@ def get_result(case_id):
             "error": "Case not found"
         }), 404
 
-    return jsonify(dict(row))
+    result = dict(row)
+
+    # Add matched indicators to individual case result
+    description = result.get("description", "")
+    amount = result.get("amount", 0)
+    category = result.get("category", "")
+
+    _, matched_indicators = confidence_score(
+        description,
+        amount,
+        category
+    )
+
+    result["matched_indicators"] = matched_indicators
+
+    return jsonify(result)
 
 
 @app.route("/", methods=["GET"])
