@@ -4,14 +4,18 @@ import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
 import Hero from "./components/Hero";
 import CategoryCard from "./components/CategoryCard";
+import AnalyzeRoute from "./components/AnalyzeRoute";
 import ComplaintModal from "./components/ComplaintModal";
 import SuccessModal from "./components/SuccessModal";
 import MyComplaints from "./components/MyComplaints";
 import TrackComplaint from "./components/TrackComplaint";
 import HelpSupport from "./components/HelpSupport";
 import AboutRouteIQ from "./components/AboutRouteIQ";
+import AuthView, { DEMO_CITIZEN } from "./components/AuthView";
 
 const LOCAL_KEY = "routeiq_complaints_v2";
+const THEME_KEY = "routeiq_theme_pref";
+const USER_KEY = "routeiq_auth_user";
 
 function loadComplaintsFromStorage() {
   try {
@@ -34,8 +38,29 @@ function saveComplaintsToStorage(list) {
   }
 }
 
+function loadThemeFromStorage() {
+  try {
+    const saved = localStorage.getItem(THEME_KEY);
+    if (saved === "light" || saved === "dark") return saved;
+  } catch {}
+  return window.matchMedia && window.matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark";
+}
+
+function loadUserFromStorage() {
+  try {
+    const raw = localStorage.getItem(USER_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (parsed && parsed.name) return parsed;
+    }
+  } catch {}
+  return DEMO_CITIZEN;
+}
+
 export default function App() {
-  const [view, setView] = useState("dashboard"); // "dashboard" | "my" | "track" | "help" | "about"
+  const [theme, setTheme] = useState(loadThemeFromStorage);
+  const [currentUser, setCurrentUser] = useState(loadUserFromStorage);
+  const [view, setView] = useState("dashboard"); // "dashboard" | "my" | "track" | "help" | "about" | "auth"
   const [complaints, setComplaints] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [preselectCategory, setPreselectCategory] = useState(null);
@@ -48,10 +73,56 @@ export default function App() {
     { id: 3, title: "Case Update: RQ-2026-89412", desc: "Assigned to Inspector Rajesh Sharma, Cyber Cell.", time: "1 day ago" }
   ]);
 
+  // Apply theme to html root
+  useEffect(() => {
+    document.documentElement.setAttribute("data-theme", theme);
+    try {
+      localStorage.setItem(THEME_KEY, theme);
+    } catch {}
+  }, [theme]);
+
+  // Load complaints from storage
   useEffect(() => {
     const data = loadComplaintsFromStorage();
     setComplaints(data);
   }, []);
+
+  const toggleTheme = () => {
+    setTheme(prev => (prev === "dark" ? "light" : "dark"));
+  };
+
+  const handleLogin = (userData) => {
+    setCurrentUser(userData);
+    try {
+      localStorage.setItem(USER_KEY, JSON.stringify(userData));
+    } catch {}
+    setView("dashboard");
+  };
+
+  const handleLogout = () => {
+    setCurrentUser(null);
+    try {
+      localStorage.removeItem(USER_KEY);
+    } catch {}
+  };
+
+  const handleGuestAccess = () => {
+    setCurrentUser({
+      id: "GUEST-ANON",
+      name: "Anonymous Citizen",
+      phone: "Confidential",
+      email: "anonymous@routeiq-portal.in",
+      role: "Guest Citizen",
+      badge: null,
+      department: null,
+      location: "India",
+      city: "Online",
+      state: "India",
+      isVerified: false,
+      avatar: "AN"
+    });
+    setView("dashboard");
+  };
 
   const handleOpenRegister = (catId = null) => {
     setPreselectCategory(catId);
@@ -102,14 +173,35 @@ export default function App() {
     setView("track");
   };
 
+  // If user is logged out, show Login/Auth view
+  if (!currentUser) {
+    return (
+      <AuthView
+        onLogin={handleLogin}
+        onGuestAccess={handleGuestAccess}
+        currentTheme={theme}
+        onToggleTheme={toggleTheme}
+      />
+    );
+  }
+
   return (
-    <div style={{ display: "flex", minHeight: "100vh", background: "#070b14", color: "#f1f5f9" }}>
+    <div style={{
+      display: "flex",
+      minHeight: "100vh",
+      background: "var(--bg-primary)",
+      color: "var(--text-main)"
+    }}>
       {/* Sidebar */}
       <Sidebar
         active={view}
         onChange={(v) => setView(v)}
         onNew={() => handleOpenRegister(null)}
         complaintsCount={complaints.length}
+        currentUser={currentUser}
+        theme={theme}
+        onToggleTheme={toggleTheme}
+        onLogout={handleLogout}
       />
 
       {/* Main Content Area */}
@@ -120,73 +212,38 @@ export default function App() {
           onViewChange={(v) => setView(v)}
           activeView={view}
           notifications={notifications}
+          currentUser={currentUser}
+          theme={theme}
+          onToggleTheme={toggleTheme}
+          onLogout={handleLogout}
+          onSwitchAccount={() => setCurrentUser(null)}
         />
 
         {/* DASHBOARD VIEW */}
         {view === "dashboard" && (
           <div className="fade-in">
-            {/* Hero Section */}
             <Hero
               onRegister={() => handleOpenRegister(null)}
               onTrack={() => setView("track")}
             />
 
-            {/* Live Cyber Advisory Alert Banner */}
-            <div style={{
-              marginTop: 18,
-              background: "linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, rgba(107, 92, 255, 0.08) 100%)",
-              border: "1px solid rgba(245, 158, 11, 0.25)",
-              borderRadius: 12,
-              padding: "12px 18px",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "space-between",
-              gap: 12,
-              flexWrap: "wrap"
-            }}>
-              <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
-                <span style={{ fontSize: 20 }}>📢</span>
-                <div>
-                  <strong style={{ color: "#fbbf24", fontSize: 13 }}>CYBER ADVISORY: </strong>
-                  <span style={{ color: "#e2e8f0", fontSize: 13 }}>
-                    Surge in fake electricity bill APKs and investment task scams. Never install APK files from unknown SMS.
-                  </span>
-                </div>
-              </div>
-              <button
-                type="button"
-                onClick={() => setView("help")}
-                style={{
-                  background: "transparent",
-                  border: "none",
-                  color: "#38bdf8",
-                  fontSize: 12,
-                  fontWeight: 600,
-                  cursor: "pointer"
-                }}
-              >
-                Read Safety Guide →
-              </button>
-            </div>
+            
 
             {/* Category Cards Section */}
             <section aria-labelledby="select-heading" style={{ marginTop: 24 }}>
               <div style={{ display: "flex", justifyContent: "space-between", alignItems: "flex-end", marginBottom: 14 }}>
                 <div>
-                  <h3 id="select-heading" style={{ margin: "0 0 4px", fontSize: 18, color: "#ffffff" }}>
+                  <h3 id="select-heading" style={{ margin: "0 0 4px", fontSize: 18, color: "var(--text-heading)" }}>
                     Select Category of Complaint
                   </h3>
-                  <p style={{ margin: 0, color: "#94a3b8", fontSize: 13 }}>
-                    Choose the specialized category below to open tailored crime parameters & instant routing forms.
+                  <p style={{ margin: 0, color: "var(--text-muted)", fontSize: 13 }}>
+                    Choose the specialized category below to open tailored crime parameters &amp; instant routing forms.
                   </p>
                 </div>
-
-                <div style={{ fontSize: 12, color: "#64748b" }}>
+                <div style={{ fontSize: 12, color: "var(--text-dim)" }}>
                   8 Specialized Wings Available
                 </div>
               </div>
-
-              {/* Grid of 8 Categories */}
               <div style={{
                 display: "grid",
                 gridTemplateColumns: "repeat(auto-fill, minmax(280px, 1fr))",
@@ -201,6 +258,15 @@ export default function App() {
                 ))}
               </div>
             </section>
+          </div>
+        )}
+
+        {/* ANALYZE & ROUTE VIEW */}
+        {view === "routeiq" && (
+          <div className="fade-in">
+            <AnalyzeRoute
+              onOpenRegister={(catId) => handleOpenRegister(catId)}
+            />
           </div>
         )}
 
@@ -242,22 +308,22 @@ export default function App() {
         <footer style={{
           marginTop: 40,
           paddingTop: 20,
-          borderTop: "1px solid rgba(255, 255, 255, 0.05)",
+          borderTop: "1px solid var(--border-color)",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center",
           flexWrap: "wrap",
           gap: 12,
-          color: "#64748b",
+          color: "var(--text-dim)",
           fontSize: 12
         }}>
           <div>
             © {new Date().getFullYear()} <strong>RouteIQ</strong> — Unified Cyber Crime Intelligence & Classification Portal.
           </div>
           <div style={{ display: "flex", gap: 16 }}>
-            <span style={{ cursor: "pointer", color: "#94a3b8" }} onClick={() => setView("help")}>Emergency 1930</span>
-            <span style={{ cursor: "pointer", color: "#94a3b8" }} onClick={() => setView("about")}>Privacy & Security</span>
-            <span style={{ cursor: "pointer", color: "#94a3b8" }} onClick={() => setView("dashboard")}>Portal Home</span>
+            <span style={{ cursor: "pointer", color: "var(--text-muted)" }} onClick={() => setView("help")}>Emergency 1930</span>
+            <span style={{ cursor: "pointer", color: "var(--text-muted)" }} onClick={() => setView("about")}>Privacy & Security</span>
+            <span style={{ cursor: "pointer", color: "var(--text-muted)" }} onClick={() => setView("dashboard")}>Portal Home</span>
           </div>
         </footer>
       </main>
@@ -268,6 +334,7 @@ export default function App() {
         onClose={() => setModalOpen(false)}
         onSubmit={handleFormSubmit}
         prefillCategory={preselectCategory}
+        currentUser={currentUser}
       />
 
       {/* SUCCESS CONFIRMATION MODAL */}

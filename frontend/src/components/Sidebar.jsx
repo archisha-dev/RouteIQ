@@ -1,21 +1,37 @@
 import React from "react";
 
-export default function Sidebar({ active, onChange, onNew, complaintsCount = 0 }) {
+export default function Sidebar({
+  active,
+  onChange,
+  onNew,
+  complaintsCount = 0,
+  currentUser,
+  theme = "dark",
+  onToggleTheme,
+  onLogout
+}) {
   const items = [
     { key: "dashboard", label: "Dashboard", icon: "📊" },
     { key: "my", label: "My Complaints", icon: "📁", badge: complaintsCount > 0 ? complaintsCount : null },
     { key: "track", label: "Track Complaint", icon: "🔍" },
+    { key: "routeiq", label: "Analyze & Route (ROUTEIQ)", icon: "⚡" },
     { key: "help", label: "Help & Support", icon: "🛟" },
     { key: "about", label: "About RouteIQ", icon: "ℹ️" },
   ];
+
+  const user = currentUser || {
+    name: "Vikram Deshmukh",
+    role: "Citizen",
+    avatar: "VD"
+  };
 
   return (
     <aside style={{
       width: 260,
       padding: "24px 18px",
-      background: "linear-gradient(180deg, #060e1d 0%, #040913 100%)",
-      color: "#e6eef8",
-      borderRight: "1px solid rgba(255, 255, 255, 0.05)",
+      background: "var(--bg-sidebar)",
+      color: "var(--text-main)",
+      borderRight: "1px solid var(--border-color)",
       display: "flex",
       flexDirection: "column",
       justifyContent: "space-between",
@@ -31,22 +47,22 @@ export default function Sidebar({ active, onChange, onNew, complaintsCount = 0 }
             width: 42,
             height: 42,
             borderRadius: 10,
-            background: "linear-gradient(135deg, #6b5cff 0%, #3ec1ff 100%)",
+            background: "var(--accent-gradient)",
             display: "flex",
             alignItems: "center",
             justifyContent: "center",
             fontWeight: 800,
             fontSize: 16,
             color: "#ffffff",
-            boxShadow: "0 0 20px rgba(107, 92, 255, 0.4)"
+            boxShadow: "var(--accent-glow)"
           }}>
             RQ
           </div>
           <div>
-            <div style={{ fontSize: 16, fontWeight: 800, letterSpacing: "-0.01em", color: "#ffffff" }}>
+            <div style={{ fontSize: 16, fontWeight: 800, letterSpacing: "-0.01em", color: "var(--text-heading)" }}>
               ROUTEIQ
             </div>
-            <div style={{ color: "#94a3b8", fontSize: 11, fontWeight: 500 }}>
+            <div style={{ color: "var(--text-muted)", fontSize: 11, fontWeight: 500 }}>
               Cyber Crime Intelligence
             </div>
           </div>
@@ -86,11 +102,11 @@ export default function Sidebar({ active, onChange, onNew, complaintsCount = 0 }
                   borderRadius: 10,
                   border: "none",
                   background: isActive ? "linear-gradient(90deg, rgba(107, 92, 255, 0.18), rgba(62, 193, 255, 0.06))" : "transparent",
-                  color: isActive ? "#ffffff" : "#94a3b8",
+                  color: isActive ? "var(--text-heading)" : "var(--text-muted)",
                   fontWeight: isActive ? 600 : 500,
                   textAlign: "left",
                   cursor: "pointer",
-                  borderLeft: isActive ? "3px solid #6b5cff" : "3px solid transparent",
+                  borderLeft: isActive ? "3px solid var(--accent-primary)" : "3px solid transparent",
                   transition: "all 0.15s ease"
                 }}
               >
@@ -105,7 +121,7 @@ export default function Sidebar({ active, onChange, onNew, complaintsCount = 0 }
                     fontWeight: 700,
                     padding: "2px 7px",
                     borderRadius: 10,
-                    background: isActive ? "linear-gradient(90deg, #6b5cff, #3ec1ff)" : "rgba(255, 255, 255, 0.1)",
+                    background: isActive ? "var(--accent-gradient)" : "var(--pill-bg)",
                     color: "#ffffff"
                   }}>
                     {it.badge}
@@ -117,38 +133,96 @@ export default function Sidebar({ active, onChange, onNew, complaintsCount = 0 }
         </div>
       </div>
 
-      {/* Footer Security Badge & Helpline */}
+      {/* Footer User Info, Theme Switcher & Logout */}
       <div>
+        {/* User Status Card */}
         <div style={{
-          padding: "12px 14px",
+          padding: "10px 12px",
+          borderRadius: 10,
+          background: "var(--bg-subtle)",
+          border: "1px solid var(--border-color)",
+          marginBottom: 10,
+          display: "flex",
+          alignItems: "center",
+          justifyContent: "space-between"
+        }}>
+          <div style={{ display: "flex", alignItems: "center", gap: 8, overflow: "hidden" }}>
+            <div style={{
+              width: 28,
+              height: 28,
+              borderRadius: "50%",
+              background: "var(--accent-gradient)",
+              color: "#ffffff",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 11,
+              fontWeight: 700,
+              flexShrink: 0
+            }}>
+              {user.avatar || user.name.substring(0, 2).toUpperCase()}
+            </div>
+            <div style={{ overflow: "hidden" }}>
+              <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-heading)", whiteSpace: "nowrap", textOverflow: "ellipsis", overflow: "hidden" }}>
+                {user.name}
+              </div>
+              <div style={{ fontSize: 10, color: "var(--text-muted)" }}>
+                {user.role}
+              </div>
+            </div>
+          </div>
+
+          <button
+            type="button"
+            onClick={onLogout}
+            title="Sign Out / Logout"
+            aria-label="Logout"
+            style={{
+              background: "transparent",
+              border: "none",
+              color: "#f87171",
+              fontSize: 14,
+              cursor: "pointer",
+              padding: "4px 6px",
+              borderRadius: 6
+            }}
+          >
+            🚪
+          </button>
+        </div>
+
+        {/* Emergency Helpline Pill */}
+        <div style={{
+          padding: "10px 12px",
           borderRadius: 10,
           background: "rgba(239, 68, 68, 0.1)",
           border: "1px solid rgba(239, 68, 68, 0.2)",
-          marginBottom: 12
+          marginBottom: 10
         }}>
-          <div style={{ fontSize: 11, color: "#fca5a5", fontWeight: 700 }}>
+          <div style={{ fontSize: 11, color: "#f87171", fontWeight: 700 }}>
             🚨 Emergency Helpline
           </div>
-          <div style={{ fontSize: 13, fontWeight: 700, color: "#ffffff", marginTop: 2 }}>
+          <div style={{ fontSize: 12, fontWeight: 700, color: "var(--text-heading)", marginTop: 2 }}>
             Dial 1930 (24x7 Free)
           </div>
         </div>
 
+        {/* Security Badge */}
         <div style={{
-          padding: "12px 14px",
+          padding: "10px 12px",
           borderRadius: 10,
-          background: "rgba(255, 255, 255, 0.02)",
-          border: "1px solid rgba(255, 255, 255, 0.04)",
-          color: "#94a3b8"
+          background: "var(--bg-subtle)",
+          border: "1px solid var(--border-color)",
+          color: "var(--text-muted)"
         }}>
-          <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-            <span style={{ fontSize: 14 }}>🔒</span>
-            <div style={{ fontWeight: 700, fontSize: 12, color: "#e2e8f0" }}>
-              100% Encrypted & Safe
+          <div style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <span style={{ fontSize: 13 }}>🔒</span>
+            <div style={{ fontWeight: 700, fontSize: 11, color: "var(--text-main)" }}>
+              256-Bit Encrypted
             </div>
           </div>
-          <div style={{ fontSize: 11, color: "#64748b", marginTop: 4 }}>
-            AES-256 Law Enforcement Standard
+          <div style={{ fontSize: 10, color: "var(--text-dim)", marginTop: 2 }}>
+            Law Enforcement Standard
           </div>
         </div>
       </div>

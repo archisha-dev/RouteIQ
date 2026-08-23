@@ -30,17 +30,17 @@ export default function HelpSupport({ onNew }) {
     <div className="fade-in" style={{ maxWidth: 960, margin: "0 auto" }}>
       {/* Top Banner */}
       <div style={{ textAlign: "center", marginBottom: 24 }}>
-        <h2 style={{ fontSize: 24, margin: "0 0 8px", color: "#ffffff" }}>
+        <h2 style={{ fontSize: 24, margin: "0 0 8px", color: "var(--text-heading)" }}>
           Help & Cyber Crime Victim Support
         </h2>
-        <p style={{ color: "#94a3b8", fontSize: 14, margin: 0 }}>
+        <p style={{ color: "var(--text-muted)", fontSize: 14, margin: 0 }}>
           Guidance, emergency protocols, and essential steps to protect your digital identity and finances.
         </p>
       </div>
 
       {/* Emergency Helpline Banner */}
       <div style={{
-        background: "linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(185, 28, 28, 0.25))",
+        background: "linear-gradient(135deg, rgba(239, 68, 68, 0.15), rgba(185, 28, 28, 0.2))",
         border: "1px solid rgba(239, 68, 68, 0.35)",
         borderRadius: 16,
         padding: "24px",
@@ -54,11 +54,11 @@ export default function HelpSupport({ onNew }) {
         <div>
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 4 }}>
             <span style={{ fontSize: 20 }}>🚨</span>
-            <h3 style={{ margin: 0, fontSize: 18, color: "#fca5a5" }}>
+            <h3 style={{ margin: 0, fontSize: 18, color: "#f87171" }}>
               National Cyber Financial Fraud Helpline — 1930
             </h3>
           </div>
-          <p style={{ margin: 0, fontSize: 13, color: "#fecaca", maxWidth: 600 }}>
+          <p style={{ margin: 0, fontSize: 13, color: "var(--text-main)", maxWidth: 600 }}>
             Dial <strong>1930 (Toll-Free)</strong> immediately to freeze cyber fraud transactions in real-time across Indian banking channels and payment wallets.
           </p>
         </div>
@@ -77,15 +77,16 @@ export default function HelpSupport({ onNew }) {
       <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 16, marginBottom: 28 }}>
         {/* DO's */}
         <div style={{
-          background: "linear-gradient(180deg, #0d1e1e 0%, #081414 100%)",
-          border: "1px solid rgba(16, 185, 129, 0.2)",
+          background: "var(--bg-card)",
+          border: "1px solid rgba(16, 185, 129, 0.25)",
           borderRadius: 14,
-          padding: "20px"
+          padding: "20px",
+          boxShadow: "var(--shadow-card)"
         }}>
-          <h4 style={{ margin: "0 0 14px", fontSize: 15, color: "#34d399", display: "flex", alignItems: "center", gap: 8 }}>
+          <h4 style={{ margin: "0 0 14px", fontSize: 15, color: "#10b981", display: "flex", alignItems: "center", gap: 8 }}>
             <span>✅</span> Essential Do's for Victims
           </h4>
-          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "#cbd5e1", lineHeight: 1.6, display: "grid", gap: 8 }}>
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "var(--text-main)", lineHeight: 1.6, display: "grid", gap: 8 }}>
             <li>Immediately take full-screen screenshots of fraudulent transactions, chats, and profiles.</li>
             <li>Note down date, time, UTR numbers, and scammer UPI IDs.</li>
             <li>Inform your bank nodal desk immediately to block compromised cards/netbanking.</li>
@@ -95,15 +96,16 @@ export default function HelpSupport({ onNew }) {
 
         {/* DON'Ts */}
         <div style={{
-          background: "linear-gradient(180deg, #1f1118 0%, #15090f 100%)",
-          border: "1px solid rgba(239, 68, 68, 0.2)",
+          background: "var(--bg-card)",
+          border: "1px solid rgba(239, 68, 68, 0.25)",
           borderRadius: 14,
-          padding: "20px"
+          padding: "20px",
+          boxShadow: "var(--shadow-card)"
         }}>
           <h4 style={{ margin: "0 0 14px", fontSize: 15, color: "#f87171", display: "flex", alignItems: "center", gap: 8 }}>
             <span>❌</span> Crucial Don'ts
           </h4>
-          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "#cbd5e1", lineHeight: 1.6, display: "grid", gap: 8 }}>
+          <ul style={{ margin: 0, paddingLeft: 18, fontSize: 13, color: "var(--text-main)", lineHeight: 1.6, display: "grid", gap: 8 }}>
             <li>Do not delete messages, WhatsApp chats, or emails even if abusive.</li>
             <li>Do not install remote desktop apps (AnyDesk, TeamViewer) at caller's request.</li>
             <li>Do not share OTP, PIN, or CVV with anyone posing as customer support.</li>
@@ -114,12 +116,13 @@ export default function HelpSupport({ onNew }) {
 
       {/* Frequently Asked Questions */}
       <div style={{
-        background: "linear-gradient(180deg, #0d1629 0%, #09101f 100%)",
-        border: "1px solid rgba(255, 255, 255, 0.08)",
+        background: "var(--bg-card-gradient)",
+        border: "1px solid var(--border-color)",
         borderRadius: 16,
-        padding: "24px"
+        padding: "24px",
+        boxShadow: "var(--shadow-card)"
       }}>
-        <h3 style={{ margin: "0 0 16px", fontSize: 17, color: "#ffffff" }}>
+        <h3 style={{ margin: "0 0 16px", fontSize: 17, color: "var(--text-heading)" }}>
           Frequently Asked Questions (FAQ)
         </h3>
 
@@ -131,8 +134,8 @@ export default function HelpSupport({ onNew }) {
               <div
                 key={idx}
                 style={{
-                  background: "rgba(255, 255, 255, 0.02)",
-                  border: "1px solid rgba(255, 255, 255, 0.05)",
+                  background: "var(--bg-subtle)",
+                  border: "1px solid var(--border-color)",
                   borderRadius: 10,
                   overflow: "hidden"
                 }}
@@ -146,7 +149,7 @@ export default function HelpSupport({ onNew }) {
                     padding: "14px 18px",
                     background: "transparent",
                     border: "none",
-                    color: "#f8fafc",
+                    color: "var(--text-heading)",
                     fontSize: 14,
                     fontWeight: 600,
                     display: "flex",
@@ -156,7 +159,7 @@ export default function HelpSupport({ onNew }) {
                   }}
                 >
                   <span>{faq.q}</span>
-                  <span style={{ color: "#6b5cff", fontSize: 16, marginLeft: 12 }}>
+                  <span style={{ color: "var(--accent-primary)", fontSize: 16, marginLeft: 12 }}>
                     {isOpen ? "−" : "+"}
                   </span>
                 </button>
@@ -164,11 +167,11 @@ export default function HelpSupport({ onNew }) {
                 {isOpen && (
                   <div style={{
                     padding: "0 18px 16px",
-                    color: "#94a3b8",
+                    color: "var(--text-muted)",
                     fontSize: 13,
                     lineHeight: 1.6,
                     whiteSpace: "pre-line",
-                    borderTop: "1px solid rgba(255, 255, 255, 0.03)",
+                    borderTop: "1px solid var(--border-color)",
                     paddingTop: 12
                   }}>
                     {faq.a}

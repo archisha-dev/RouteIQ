@@ -1,7 +1,7 @@
 import React, { useState, useEffect } from "react";
 import { CATEGORIES, STATES_AND_UT } from "../data/categories";
 
-export default function ComplaintModal({ open, onClose, onSubmit, prefillCategory }) {
+export default function ComplaintModal({ open, onClose, onSubmit, prefillCategory, currentUser }) {
   const [selectedCategory, setSelectedCategory] = useState("women");
   const [step, setStep] = useState(1); // 1: Category Specifics, 2: Basic Info & Complainant, 3: Evidence & Review
   const [isAnonymous, setIsAnonymous] = useState(false);
@@ -17,8 +17,8 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
     email: "",
     incidentDate: new Date().toISOString().split("T")[0],
     incidentTime: "12:00",
-    state: "Delhi (NCT)",
-    city: "New Delhi",
+    state: "Maharashtra",
+    city: "Mumbai",
     policeStation: "Central Cyber Cell",
     termsAccepted: false
   });
@@ -33,8 +33,20 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
       }
       setStep(1);
       setErrors({});
+
+      // Prefill with logged in user if available
+      if (currentUser && currentUser.name && !isAnonymous) {
+        setBasicForm(prev => ({
+          ...prev,
+          name: currentUser.name || "",
+          contact: currentUser.phone && currentUser.phone !== "Confidential" ? currentUser.phone : "",
+          email: currentUser.email && currentUser.email !== "Confidential" ? currentUser.email : "",
+          state: currentUser.state || "Maharashtra",
+          city: currentUser.city || "Mumbai"
+        }));
+      }
     }
-  }, [open, prefillCategory]);
+  }, [open, prefillCategory, currentUser]);
 
   if (!open) return null;
 
@@ -183,7 +195,7 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
     <div style={{
       position: "fixed",
       inset: 0,
-      background: "rgba(3, 7, 18, 0.85)",
+      background: "rgba(3, 7, 18, 0.8)",
       backdropFilter: "blur(8px)",
       display: "flex",
       alignItems: "center",
@@ -195,19 +207,20 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
         width: 860,
         maxWidth: "100%",
         maxHeight: "92vh",
-        background: "#0a1120",
+        background: "var(--bg-modal)",
         borderRadius: "16px",
-        border: "1px solid rgba(255, 255, 255, 0.1)",
-        boxShadow: "0 25px 60px rgba(0, 0, 0, 0.8), 0 0 30px rgba(107, 92, 255, 0.2)",
+        border: "1px solid var(--border-color)",
+        boxShadow: "var(--shadow-modal)",
         display: "flex",
         flexDirection: "column",
-        overflow: "hidden"
+        overflow: "hidden",
+        color: "var(--text-main)"
       }}>
         {/* Modal Header */}
         <div style={{
           padding: "18px 24px",
-          background: "linear-gradient(90deg, #0d172e, #0c1c36)",
-          borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+          background: "var(--hero-bg)",
+          borderBottom: "1px solid var(--border-color)",
           display: "flex",
           alignItems: "center",
           justifyContent: "space-between"
@@ -222,27 +235,27 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
               alignItems: "center",
               justifyContent: "center",
               fontSize: 18,
-              boxShadow: "0 4px 12px rgba(0,0,0,0.3)"
+              boxShadow: "0 4px 12px rgba(0,0,0,0.2)"
             }}>
               🛡️
             </div>
             <div>
-              <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-                <h3 style={{ margin: 0, fontSize: 18 }}>Register Cyber Crime Complaint</h3>
+              <div style={{ display: "flex", alignItems: "center", gap: 8, flexWrap: "wrap" }}>
+                <h3 style={{ margin: 0, fontSize: 18, color: "var(--text-heading)" }}>Register Cyber Crime Complaint</h3>
                 <span style={{
                   fontSize: 11,
                   padding: "2px 8px",
                   borderRadius: 12,
-                  background: "rgba(107, 92, 255, 0.2)",
-                  color: "#a5b4fc",
+                  background: "rgba(107, 92, 255, 0.18)",
+                  color: "var(--accent-primary)",
                   fontWeight: 600,
                   border: "1px solid rgba(107, 92, 255, 0.3)"
                 }}>
                   {currentCategoryData.badge}
                 </span>
               </div>
-              <p style={{ margin: "2px 0 0", fontSize: 12, color: "#94a3b8" }}>
-                RouteIQ AI Intelligently routes your case directly to: <strong style={{ color: "#38bdf8" }}>{currentCategoryData.department}</strong>
+              <p style={{ margin: "2px 0 0", fontSize: 12, color: "var(--text-muted)" }}>
+                RouteIQ AI Intelligently routes your case directly to: <strong style={{ color: "var(--accent-secondary)" }}>{currentCategoryData.department}</strong>
               </p>
             </div>
           </div>
@@ -250,9 +263,9 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
             type="button"
             onClick={onClose}
             style={{
-              background: "rgba(255, 255, 255, 0.05)",
-              border: "1px solid rgba(255, 255, 255, 0.1)",
-              color: "#94a3b8",
+              background: "var(--pill-bg)",
+              border: "1px solid var(--border-color)",
+              color: "var(--text-muted)",
               width: 32,
               height: 32,
               borderRadius: "50%",
@@ -269,12 +282,12 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
         {/* Category Switcher & Multi-step Indicator */}
         <div style={{
           padding: "14px 24px",
-          background: "#080e1c",
-          borderBottom: "1px solid rgba(255, 255, 255, 0.06)"
+          background: "var(--bg-modal-header)",
+          borderBottom: "1px solid var(--border-color)"
         }}>
           <div style={{ display: "flex", alignItems: "center", justifyContent: "space-between", marginBottom: 12, flexWrap: "wrap", gap: 8 }}>
             <div style={{ display: "flex", alignItems: "center", gap: 8 }}>
-              <span style={{ fontSize: 13, color: "#94a3b8", fontWeight: 500 }}>Category:</span>
+              <span style={{ fontSize: 13, color: "var(--text-muted)", fontWeight: 500 }}>Category:</span>
               <select
                 value={selectedCategory}
                 onChange={(e) => handleCategoryChange(e.target.value)}
@@ -283,9 +296,9 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                   padding: "6px 12px",
                   fontSize: 13,
                   fontWeight: 600,
-                  background: "#0e182e",
-                  border: "1px solid rgba(107, 92, 255, 0.4)",
-                  color: "#ffffff",
+                  background: "var(--bg-input)",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--text-main)",
                   borderRadius: 8
                 }}
               >
@@ -296,7 +309,7 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
             </div>
 
             {/* Stepper tabs */}
-            <div style={{ display: "flex", gap: 8 }}>
+            <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {[
                 { s: 1, title: "1. Category Details" },
                 { s: 2, title: "2. Incident & Complainant" },
@@ -316,8 +329,8 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                     fontSize: 12,
                     fontWeight: 600,
                     border: "none",
-                    background: step === item.s ? "linear-gradient(90deg, #6b5cff, #3ec1ff)" : (step > item.s ? "rgba(16, 185, 129, 0.2)" : "rgba(255, 255, 255, 0.05)"),
-                    color: step === item.s ? "#ffffff" : (step > item.s ? "#34d399" : "#94a3b8")
+                    background: step === item.s ? "var(--accent-gradient)" : (step > item.s ? "rgba(16, 185, 129, 0.15)" : "var(--pill-bg)"),
+                    color: step === item.s ? "#ffffff" : (step > item.s ? "#10b981" : "var(--text-muted)")
                   }}
                 >
                   {item.title}
@@ -345,10 +358,10 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
               }}>
                 <span style={{ fontSize: 22 }}>📋</span>
                 <div>
-                  <div style={{ fontWeight: 600, color: "#e0e7ff", fontSize: 14 }}>
+                  <div style={{ fontWeight: 600, color: "var(--accent-primary)", fontSize: 14 }}>
                     Specific Details for: {currentCategoryData.title}
                   </div>
-                  <div style={{ color: "#94a3b8", fontSize: 12 }}>
+                  <div style={{ color: "var(--text-muted)", fontSize: 12 }}>
                     Please fill the specialized parameters below to help the cyber forensic wing take rapid action.
                   </div>
                 </div>
@@ -363,10 +376,10 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                       key={field.key}
                       style={{
                         gridColumn: isFullWidth ? "span 2" : "span 1",
-                        background: "rgba(255, 255, 255, 0.02)",
+                        background: "var(--bg-subtle)",
                         padding: 12,
                         borderRadius: 10,
-                        border: "1px solid rgba(255, 255, 255, 0.04)"
+                        border: "1px solid var(--border-color)"
                       }}
                     >
                       <label style={{ display: "flex", alignItems: "center", justifyContent: "space-between" }}>
@@ -433,12 +446,12 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                                 alignItems: "center",
                                 gap: 8,
                                 fontSize: 13,
-                                color: "#cbd5e1",
+                                color: "var(--text-main)",
                                 cursor: "pointer",
                                 padding: "6px 10px",
                                 borderRadius: 6,
                                 background: specificFields[field.key] === opt ? "rgba(107, 92, 255, 0.15)" : "transparent",
-                                border: specificFields[field.key] === opt ? "1px solid rgba(107, 92, 255, 0.4)" : "1px solid transparent"
+                                border: specificFields[field.key] === opt ? "1px solid var(--accent-primary)" : "1px solid transparent"
                               }}
                             >
                               <input
@@ -481,10 +494,10 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                 <div style={{ display: "flex", alignItems: "center", gap: 10 }}>
                   <span style={{ fontSize: 20 }}>{isAnonymous ? "🕵️" : "👤"}</span>
                   <div>
-                    <div style={{ fontWeight: 600, fontSize: 13, color: "#f8fafc" }}>
+                    <div style={{ fontWeight: 600, fontSize: 13, color: "var(--text-heading)" }}>
                       {isAnonymous ? "Confidential / Anonymous Mode Active" : "Complainant Identity"}
                     </div>
-                    <div style={{ fontSize: 12, color: "#94a3b8" }}>
+                    <div style={{ fontSize: 12, color: "var(--text-muted)" }}>
                       {isAnonymous ? "Your identity will remain encrypted and hidden from public registers." : "Fill your contact details to receive instant SMS & Email FIR updates."}
                     </div>
                   </div>
@@ -497,9 +510,9 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                     borderRadius: 8,
                     fontSize: 12,
                     fontWeight: 600,
-                    background: isAnonymous ? "#f59e0b" : "rgba(255, 255, 255, 0.1)",
-                    color: isAnonymous ? "#000000" : "#ffffff",
-                    border: "none"
+                    background: isAnonymous ? "#f59e0b" : "var(--pill-bg)",
+                    color: isAnonymous ? "#000000" : "var(--text-main)",
+                    border: "1px solid var(--border-color)"
                   }}
                 >
                   {isAnonymous ? "Switch to Identified" : "File Anonymously"}
@@ -515,8 +528,8 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                   marginBottom: 16,
                   padding: 14,
                   borderRadius: 10,
-                  background: "rgba(255, 255, 255, 0.02)",
-                  border: "1px solid rgba(255, 255, 255, 0.04)"
+                  background: "var(--bg-subtle)",
+                  border: "1px solid var(--border-color)"
                 }}>
                   <div className="form-group" style={{ margin: 0 }}>
                     <label>Full Name <span style={{ color: "#f87171" }}>*</span></label>
@@ -560,8 +573,8 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                 marginBottom: 16,
                 padding: 14,
                 borderRadius: 10,
-                background: "rgba(255, 255, 255, 0.02)",
-                border: "1px solid rgba(255, 255, 255, 0.04)"
+                background: "var(--bg-subtle)",
+                border: "1px solid var(--border-color)"
               }}>
                 <div className="form-group" style={{ margin: 0 }}>
                   <label>State / Union Territory <span style={{ color: "#f87171" }}>*</span></label>
@@ -654,30 +667,30 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
             <div className="fade-in">
               {/* Evidence Upload Area */}
               <div style={{
-                border: "2px dashed rgba(107, 92, 255, 0.3)",
+                border: "2px dashed var(--accent-primary)",
                 borderRadius: 12,
                 padding: "24px 16px",
                 textAlign: "center",
-                background: "rgba(107, 92, 255, 0.03)",
+                background: "var(--bg-subtle)",
                 marginBottom: 20
               }}>
                 <div style={{ fontSize: 32, marginBottom: 8 }}>📎</div>
-                <div style={{ fontWeight: 600, fontSize: 14, color: "#e0e7ff" }}>
+                <div style={{ fontWeight: 600, fontSize: 14, color: "var(--text-heading)" }}>
                   Upload Screenshots, Bank Statements, Chat Logs & Evidence
                 </div>
-                <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 4, marginBottom: 12 }}>
+                <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 4, marginBottom: 12 }}>
                   Supports PNG, JPG, PDF, TXT, MP4, MP3 (Max 25MB per file)
                 </div>
                 <label style={{
                   display: "inline-block",
                   padding: "8px 18px",
                   borderRadius: 8,
-                  background: "rgba(255, 255, 255, 0.1)",
-                  color: "#ffffff",
+                  background: "var(--pill-bg)",
+                  color: "var(--text-main)",
                   fontSize: 13,
                   fontWeight: 600,
                   cursor: "pointer",
-                  border: "1px solid rgba(255, 255, 255, 0.2)"
+                  border: "1px solid var(--border-color)"
                 }}>
                   Browse & Add Files
                   <input
@@ -692,7 +705,7 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
               {/* Uploaded Files List */}
               {evidenceFiles.length > 0 && (
                 <div style={{ marginBottom: 20 }}>
-                  <div style={{ fontSize: 13, fontWeight: 600, color: "#94a3b8", marginBottom: 8 }}>
+                  <div style={{ fontSize: 13, fontWeight: 600, color: "var(--text-muted)", marginBottom: 8 }}>
                     Attached Evidence ({evidenceFiles.length})
                   </div>
                   <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 8 }}>
@@ -705,8 +718,8 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                           justifyContent: "space-between",
                           padding: "8px 12px",
                           borderRadius: 8,
-                          background: "rgba(255, 255, 255, 0.04)",
-                          border: "1px solid rgba(255, 255, 255, 0.06)",
+                          background: "var(--bg-subtle)",
+                          border: "1px solid var(--border-color)",
                           fontSize: 13
                         }}
                       >
@@ -715,7 +728,7 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                           <span style={{ whiteSpace: "nowrap", textOverflow: "ellipsis", overflow: "hidden", maxWidth: 180 }}>
                             {file.name}
                           </span>
-                          <span style={{ fontSize: 11, color: "#64748b" }}>({file.size})</span>
+                          <span style={{ fontSize: 11, color: "var(--text-dim)" }}>({file.size})</span>
                         </div>
                         <button
                           type="button"
@@ -732,30 +745,30 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
 
               {/* Complaint Summary Card */}
               <div style={{
-                background: "rgba(255, 255, 255, 0.02)",
-                border: "1px solid rgba(255, 255, 255, 0.06)",
+                background: "var(--bg-subtle)",
+                border: "1px solid var(--border-color)",
                 borderRadius: 12,
                 padding: 16,
                 marginBottom: 20
               }}>
-                <h4 style={{ margin: "0 0 10px", fontSize: 14, color: "#38bdf8" }}>Complaint Verification Summary</h4>
+                <h4 style={{ margin: "0 0 10px", fontSize: 14, color: "var(--accent-secondary)" }}>Complaint Verification Summary</h4>
                 <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 10, fontSize: 13 }}>
-                  <div><strong style={{ color: "#94a3b8" }}>Category:</strong> {currentCategoryData.title}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Assigned Cell:</strong> {currentCategoryData.department}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Complainant:</strong> {isAnonymous ? "Anonymous (Confidential)" : basicForm.name}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Contact:</strong> {isAnonymous ? "Confidential" : basicForm.contact}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Location:</strong> {basicForm.city}, {basicForm.state}</div>
-                  <div><strong style={{ color: "#94a3b8" }}>Subject:</strong> {basicForm.title}</div>
+                  <div><strong style={{ color: "var(--text-muted)" }}>Category:</strong> {currentCategoryData.title}</div>
+                  <div><strong style={{ color: "var(--text-muted)" }}>Assigned Cell:</strong> {currentCategoryData.department}</div>
+                  <div><strong style={{ color: "var(--text-muted)" }}>Complainant:</strong> {isAnonymous ? "Anonymous (Confidential)" : basicForm.name}</div>
+                  <div><strong style={{ color: "var(--text-muted)" }}>Contact:</strong> {isAnonymous ? "Confidential" : basicForm.contact}</div>
+                  <div><strong style={{ color: "var(--text-muted)" }}>Location:</strong> {basicForm.city}, {basicForm.state}</div>
+                  <div><strong style={{ color: "var(--text-muted)" }}>Subject:</strong> {basicForm.title}</div>
                 </div>
 
                 {/* Specific details snapshot */}
                 {Object.keys(specificFields).length > 0 && (
-                  <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid rgba(255, 255, 255, 0.06)" }}>
-                    <div style={{ fontSize: 12, fontWeight: 600, color: "#94a3b8", marginBottom: 6 }}>Category-Specific Parameters:</div>
+                  <div style={{ marginTop: 12, paddingTop: 10, borderTop: "1px solid var(--border-color)" }}>
+                    <div style={{ fontSize: 12, fontWeight: 600, color: "var(--text-muted)", marginBottom: 6 }}>Category-Specific Parameters:</div>
                     <div style={{ display: "grid", gridTemplateColumns: "1fr 1fr", gap: 6, fontSize: 12 }}>
                       {Object.entries(specificFields).map(([k, v]) => (
-                        <div key={k} style={{ color: "#cbd5e1" }}>
-                          <span style={{ color: "#64748b" }}>{k}:</span> {String(v)}
+                        <div key={k} style={{ color: "var(--text-main)" }}>
+                          <span style={{ color: "var(--text-dim)" }}>{k}:</span> {String(v)}
                         </div>
                       ))}
                     </div>
@@ -767,7 +780,7 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
               <div style={{
                 padding: 14,
                 borderRadius: 10,
-                background: "rgba(107, 92, 255, 0.05)",
+                background: "rgba(107, 92, 255, 0.06)",
                 border: "1px solid rgba(107, 92, 255, 0.2)"
               }}>
                 <label style={{ display: "flex", alignItems: "flex-start", gap: 10, cursor: "pointer", margin: 0 }}>
@@ -780,7 +793,7 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
                     }}
                     style={{ width: 18, height: 18, marginTop: 2 }}
                   />
-                  <span style={{ fontSize: 12, color: "#cbd5e1", lineHeight: 1.4 }}>
+                  <span style={{ fontSize: 12, color: "var(--text-main)", lineHeight: 1.4 }}>
                     I solemnly declare that the facts mentioned above are true and accurate to the best of my knowledge. I understand that submitting false or mischievous complaints is punishable under cyber and penal laws.
                   </span>
                 </label>
@@ -793,8 +806,8 @@ export default function ComplaintModal({ open, onClose, onSubmit, prefillCategor
         {/* Modal Footer Controls */}
         <div style={{
           padding: "16px 24px",
-          background: "#080e1c",
-          borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+          background: "var(--bg-modal-header)",
+          borderTop: "1px solid var(--border-color)",
           display: "flex",
           justifyContent: "space-between",
           alignItems: "center"

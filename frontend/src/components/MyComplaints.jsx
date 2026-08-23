@@ -62,12 +62,12 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
   const getStatusBadge = (status) => {
     switch (status) {
       case "Resolved":
-        return { bg: "rgba(16, 185, 129, 0.15)", color: "#34d399", border: "1px solid rgba(16, 185, 129, 0.3)" };
+        return { bg: "rgba(16, 185, 129, 0.15)", color: "#10b981", border: "1px solid rgba(16, 185, 129, 0.3)" };
       case "Under Investigation":
       case "Under Review":
-        return { bg: "rgba(129, 140, 248, 0.15)", color: "#a5b4fc", border: "1px solid rgba(129, 140, 248, 0.3)" };
+        return { bg: "rgba(129, 140, 248, 0.15)", color: "var(--accent-primary)", border: "1px solid rgba(129, 140, 248, 0.3)" };
       default:
-        return { bg: "rgba(245, 158, 11, 0.15)", color: "#fbbf24", border: "1px solid rgba(245, 158, 11, 0.3)" };
+        return { bg: "rgba(245, 158, 11, 0.15)", color: "#d97706", border: "1px solid rgba(245, 158, 11, 0.3)" };
     }
   };
 
@@ -83,8 +83,8 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
         marginBottom: 20
       }}>
         <div>
-          <h2 style={{ margin: 0, fontSize: 22, color: "#ffffff" }}>My Registered Complaints</h2>
-          <p style={{ margin: "4px 0 0", color: "#94a3b8", fontSize: 13 }}>
+          <h2 style={{ margin: 0, fontSize: 22, color: "var(--text-heading)" }}>My Registered Complaints</h2>
+          <p style={{ margin: "4px 0 0", color: "var(--text-muted)", fontSize: 13 }}>
             Monitor investigation status, view case updates, and manage submitted evidence.
           </p>
         </div>
@@ -101,16 +101,17 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
 
       {/* Filter Tabs & Search Box */}
       <div style={{
-        background: "#0a1120",
+        background: "var(--bg-card)",
         padding: "14px 18px",
         borderRadius: 12,
-        border: "1px solid rgba(255, 255, 255, 0.06)",
+        border: "1px solid var(--border-color)",
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
         flexWrap: "wrap",
         gap: 12,
-        marginBottom: 20
+        marginBottom: 20,
+        boxShadow: "var(--shadow-card)"
       }}>
         {/* Search */}
         <div style={{ position: "relative", minWidth: 260, flex: "1 1 300px" }}>
@@ -121,12 +122,12 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
             onChange={(e) => setSearchQuery(e.target.value)}
             style={{
               paddingLeft: 36,
-              background: "#060b16",
-              borderColor: "rgba(255, 255, 255, 0.08)",
+              background: "var(--bg-input)",
+              borderColor: "var(--border-color)",
               fontSize: 13
             }}
           />
-          <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "#64748b", fontSize: 14 }}>
+          <span style={{ position: "absolute", left: 12, top: "50%", transform: "translateY(-50%)", color: "var(--text-dim)", fontSize: 14 }}>
             🔍
           </span>
         </div>
@@ -149,8 +150,8 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                 fontSize: 12,
                 fontWeight: 600,
                 border: "none",
-                background: filterStatus === f.key ? "linear-gradient(90deg, #6b5cff, #3ec1ff)" : "rgba(255, 255, 255, 0.04)",
-                color: filterStatus === f.key ? "#ffffff" : "#94a3b8"
+                background: filterStatus === f.key ? "var(--accent-gradient)" : "var(--pill-bg)",
+                color: filterStatus === f.key ? "#ffffff" : "var(--text-muted)"
               }}
             >
               {f.label}
@@ -162,15 +163,15 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
       {/* Complaints List or Empty State */}
       {filteredComplaints.length === 0 ? (
         <div style={{
-          background: "#0a1120",
-          border: "1px dashed rgba(255, 255, 255, 0.1)",
+          background: "var(--bg-card)",
+          border: "1px dashed var(--border-color)",
           borderRadius: 14,
           padding: "48px 24px",
           textAlign: "center"
         }}>
           <div style={{ fontSize: 36, marginBottom: 12 }}>📂</div>
-          <h3 style={{ margin: "0 0 6px", fontSize: 16, color: "#ffffff" }}>No Complaints Found</h3>
-          <p style={{ margin: "0 0 16px", color: "#94a3b8", fontSize: 13 }}>
+          <h3 style={{ margin: "0 0 6px", fontSize: 16, color: "var(--text-heading)" }}>No Complaints Found</h3>
+          <p style={{ margin: "0 0 16px", color: "var(--text-muted)", fontSize: 13 }}>
             {searchQuery ? "No cases match your search query." : "You haven't filed any complaints yet."}
           </p>
           <button type="button" onClick={onNew} className="btn-primary">
@@ -186,8 +187,8 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
               <div
                 key={c.id}
                 style={{
-                  background: "linear-gradient(180deg, #0d1629 0%, #09101f 100%)",
-                  border: "1px solid rgba(255, 255, 255, 0.07)",
+                  background: "var(--bg-card-gradient)",
+                  border: "1px solid var(--border-color)",
                   borderRadius: 14,
                   padding: "18px 20px",
                   display: "flex",
@@ -195,13 +196,14 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                   alignItems: "flex-start",
                   gap: 16,
                   flexWrap: "wrap",
-                  transition: "border-color 0.2s, box-shadow 0.2s"
+                  transition: "border-color 0.2s, box-shadow 0.2s",
+                  boxShadow: "var(--shadow-card)"
                 }}
                 onMouseEnter={(e) => {
-                  e.currentTarget.style.borderColor = "rgba(107, 92, 255, 0.4)";
+                  e.currentTarget.style.borderColor = "var(--accent-primary)";
                 }}
                 onMouseLeave={(e) => {
-                  e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.07)";
+                  e.currentTarget.style.borderColor = "var(--border-color)";
                 }}
               >
                 <div style={{ flex: "1 1 380px" }}>
@@ -209,17 +211,17 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                     <span style={{
                       fontSize: 12,
                       fontWeight: 700,
-                      color: "#38bdf8",
-                      background: "rgba(56, 189, 248, 0.1)",
+                      color: "var(--accent-secondary)",
+                      background: "rgba(56, 189, 248, 0.12)",
                       padding: "2px 8px",
                       borderRadius: 6,
-                      border: "1px solid rgba(56, 189, 248, 0.2)"
+                      border: "1px solid rgba(56, 189, 248, 0.25)"
                     }}>
                       {c.id}
                     </span>
 
-                    <span style={{ fontSize: 12, color: "#94a3b8" }}>
-                      FIR: <strong style={{ color: "#cbd5e1" }}>{c.ackNumber || "ACK-PENDING"}</strong>
+                    <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                      FIR: <strong style={{ color: "var(--text-main)" }}>{c.ackNumber || "ACK-PENDING"}</strong>
                     </span>
 
                     <span style={{
@@ -227,7 +229,7 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                       padding: "2px 8px",
                       borderRadius: 12,
                       background: "rgba(107, 92, 255, 0.15)",
-                      color: "#c7d2fe",
+                      color: "var(--accent-primary)",
                       fontWeight: 600
                     }}>
                       {c.categoryTitle || c.category}
@@ -238,8 +240,8 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                         fontSize: 11,
                         padding: "2px 6px",
                         borderRadius: 4,
-                        background: c.priority === "Critical" ? "rgba(239, 68, 68, 0.2)" : "rgba(245, 158, 11, 0.2)",
-                        color: c.priority === "Critical" ? "#f87171" : "#fbbf24",
+                        background: c.priority === "Critical" ? "rgba(239, 68, 68, 0.15)" : "rgba(245, 158, 11, 0.15)",
+                        color: c.priority === "Critical" ? "#ef4444" : "#d97706",
                         fontWeight: 600
                       }}>
                         {c.priority} Priority
@@ -247,13 +249,13 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                     )}
                   </div>
 
-                  <h3 style={{ margin: "0 0 6px", fontSize: 16, color: "#ffffff" }}>
+                  <h3 style={{ margin: "0 0 6px", fontSize: 16, color: "var(--text-heading)" }}>
                     {c.title}
                   </h3>
 
                   <p style={{
                     margin: "0 0 10px",
-                    color: "#94a3b8",
+                    color: "var(--text-muted)",
                     fontSize: 13,
                     lineHeight: 1.45,
                     display: "-webkit-box",
@@ -264,7 +266,7 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                     {c.description}
                   </p>
 
-                  <div style={{ display: "flex", gap: 14, fontSize: 12, color: "#64748b", flexWrap: "wrap" }}>
+                  <div style={{ display: "flex", gap: 14, fontSize: 12, color: "var(--text-dim)", flexWrap: "wrap" }}>
                     <span>📍 {c.city || "Online"}, {c.state || "India"}</span>
                     <span>🏛️ {c.department || "Cyber Crime Wing"}</span>
                     <span>🕒 {formatDate(c.createdAt)}</span>
@@ -314,7 +316,7 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
         <div style={{
           position: "fixed",
           inset: 0,
-          background: "rgba(3, 7, 18, 0.85)",
+          background: "rgba(3, 7, 18, 0.8)",
           backdropFilter: "blur(8px)",
           display: "flex",
           alignItems: "center",
@@ -326,20 +328,20 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
             width: 820,
             maxWidth: "100%",
             maxHeight: "92vh",
-            background: "#0d1527",
+            background: "var(--bg-modal)",
             borderRadius: 16,
-            border: "1px solid rgba(255, 255, 255, 0.1)",
-            boxShadow: "0 25px 60px rgba(0, 0, 0, 0.9)",
+            border: "1px solid var(--border-color)",
+            boxShadow: "var(--shadow-modal)",
             display: "flex",
             flexDirection: "column",
             overflow: "hidden",
-            color: "#f1f5f9"
+            color: "var(--text-main)"
           }}>
             {/* Header */}
             <div style={{
               padding: "18px 24px",
-              background: "#080e1c",
-              borderBottom: "1px solid rgba(255, 255, 255, 0.08)",
+              background: "var(--hero-bg)",
+              borderBottom: "1px solid var(--border-color)",
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center"
@@ -352,15 +354,15 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                     padding: "3px 8px",
                     borderRadius: 6,
                     background: "rgba(56, 189, 248, 0.15)",
-                    color: "#38bdf8"
+                    color: "var(--accent-secondary)"
                   }}>
                     {selectedComplaint.id}
                   </span>
-                  <span style={{ fontSize: 12, color: "#94a3b8" }}>
-                    FIR Ref: <strong style={{ color: "#ffffff" }}>{selectedComplaint.ackNumber}</strong>
+                  <span style={{ fontSize: 12, color: "var(--text-muted)" }}>
+                    FIR Ref: <strong style={{ color: "var(--text-heading)" }}>{selectedComplaint.ackNumber}</strong>
                   </span>
                 </div>
-                <h3 style={{ margin: "6px 0 0", fontSize: 18, color: "#ffffff" }}>
+                <h3 style={{ margin: "6px 0 0", fontSize: 18, color: "var(--text-heading)" }}>
                   {selectedComplaint.title}
                 </h3>
               </div>
@@ -369,9 +371,9 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                 type="button"
                 onClick={() => setSelectedComplaint(null)}
                 style={{
-                  background: "rgba(255, 255, 255, 0.05)",
-                  border: "1px solid rgba(255, 255, 255, 0.1)",
-                  color: "#94a3b8",
+                  background: "var(--pill-bg)",
+                  border: "1px solid var(--border-color)",
+                  color: "var(--text-muted)",
                   width: 32,
                   height: 32,
                   borderRadius: "50%",
@@ -389,8 +391,8 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
             <div style={{ flex: 1, overflowY: "auto", padding: "20px 24px" }}>
               {/* Status Banner */}
               <div style={{
-                background: "rgba(255, 255, 255, 0.02)",
-                border: "1px solid rgba(255, 255, 255, 0.06)",
+                background: "var(--bg-subtle)",
+                border: "1px solid var(--border-color)",
                 borderRadius: 12,
                 padding: "14px 18px",
                 display: "grid",
@@ -400,20 +402,20 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                 fontSize: 13
               }}>
                 <div>
-                  <span style={{ color: "#64748b" }}>Current Status:</span>
-                  <div style={{ fontWeight: 700, color: "#34d399", marginTop: 2 }}>
+                  <span style={{ color: "var(--text-dim)" }}>Current Status:</span>
+                  <div style={{ fontWeight: 700, color: "#10b981", marginTop: 2 }}>
                     ● {selectedComplaint.status}
                   </div>
                 </div>
                 <div>
-                  <span style={{ color: "#64748b" }}>Assigned Division:</span>
-                  <div style={{ fontWeight: 600, color: "#cbd5e1", marginTop: 2 }}>
+                  <span style={{ color: "var(--text-dim)" }}>Assigned Division:</span>
+                  <div style={{ fontWeight: 600, color: "var(--text-main)", marginTop: 2 }}>
                     {selectedComplaint.department}
                   </div>
                 </div>
                 <div>
-                  <span style={{ color: "#64748b" }}>Investigating Officer:</span>
-                  <div style={{ fontWeight: 600, color: "#38bdf8", marginTop: 2 }}>
+                  <span style={{ color: "var(--text-dim)" }}>Investigating Officer:</span>
+                  <div style={{ fontWeight: 600, color: "var(--accent-secondary)", marginTop: 2 }}>
                     {selectedComplaint.assignedOfficer || "Assigned via Cell Head"}
                   </div>
                 </div>
@@ -421,15 +423,15 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
 
               {/* Comprehensive Narrative */}
               <div style={{ marginBottom: 20 }}>
-                <h4 style={{ margin: "0 0 8px", fontSize: 14, color: "#38bdf8" }}>Incident Statement</h4>
+                <h4 style={{ margin: "0 0 8px", fontSize: 14, color: "var(--accent-secondary)" }}>Incident Statement</h4>
                 <div style={{
-                  background: "#080e1a",
+                  background: "var(--bg-subtle)",
                   padding: "14px 16px",
                   borderRadius: 10,
                   fontSize: 13,
-                  color: "#cbd5e1",
+                  color: "var(--text-main)",
                   lineHeight: 1.55,
-                  border: "1px solid rgba(255, 255, 255, 0.04)"
+                  border: "1px solid var(--border-color)"
                 }}>
                   {selectedComplaint.description}
                 </div>
@@ -438,14 +440,14 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
               {/* Dynamic Category-Specific Parameters */}
               {selectedComplaint.specificData && Object.keys(selectedComplaint.specificData).length > 0 && (
                 <div style={{ marginBottom: 20 }}>
-                  <h4 style={{ margin: "0 0 8px", fontSize: 14, color: "#38bdf8" }}>
+                  <h4 style={{ margin: "0 0 8px", fontSize: 14, color: "var(--accent-secondary)" }}>
                     Category Parameters ({selectedComplaint.categoryTitle || selectedComplaint.category})
                   </h4>
                   <div style={{
-                    background: "#080e1a",
+                    background: "var(--bg-subtle)",
                     padding: "14px 16px",
                     borderRadius: 10,
-                    border: "1px solid rgba(255, 255, 255, 0.04)",
+                    border: "1px solid var(--border-color)",
                     display: "grid",
                     gridTemplateColumns: "1fr 1fr",
                     gap: 12,
@@ -453,10 +455,10 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                   }}>
                     {Object.entries(selectedComplaint.specificData).map(([key, val]) => (
                       <div key={key}>
-                        <div style={{ color: "#64748b", textTransform: "capitalize", fontSize: 11 }}>
+                        <div style={{ color: "var(--text-dim)", textTransform: "capitalize", fontSize: 11 }}>
                           {key.replace(/([A-Z])/g, " $1")}
                         </div>
-                        <div style={{ color: "#f8fafc", fontWeight: 500, marginTop: 2 }}>
+                        <div style={{ color: "var(--text-heading)", fontWeight: 500, marginTop: 2 }}>
                           {String(val)}
                         </div>
                       </div>
@@ -473,42 +475,42 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                 marginBottom: 20
               }}>
                 <div style={{
-                  background: "#080e1a",
+                  background: "var(--bg-subtle)",
                   padding: "12px 16px",
                   borderRadius: 10,
-                  border: "1px solid rgba(255, 255, 255, 0.04)",
+                  border: "1px solid var(--border-color)",
                   fontSize: 13
                 }}>
-                  <h4 style={{ margin: "0 0 6px", fontSize: 13, color: "#94a3b8" }}>Complainant Info</h4>
-                  <div><strong style={{ color: "#cbd5e1" }}>Name:</strong> {selectedComplaint.name}</div>
-                  <div><strong style={{ color: "#cbd5e1" }}>Contact:</strong> {selectedComplaint.contact}</div>
-                  <div><strong style={{ color: "#cbd5e1" }}>Email:</strong> {selectedComplaint.email}</div>
+                  <h4 style={{ margin: "0 0 6px", fontSize: 13, color: "var(--text-muted)" }}>Complainant Info</h4>
+                  <div><strong style={{ color: "var(--text-main)" }}>Name:</strong> {selectedComplaint.name}</div>
+                  <div><strong style={{ color: "var(--text-main)" }}>Contact:</strong> {selectedComplaint.contact}</div>
+                  <div><strong style={{ color: "var(--text-main)" }}>Email:</strong> {selectedComplaint.email}</div>
                 </div>
 
                 <div style={{
-                  background: "#080e1a",
+                  background: "var(--bg-subtle)",
                   padding: "12px 16px",
                   borderRadius: 10,
-                  border: "1px solid rgba(255, 255, 255, 0.04)",
+                  border: "1px solid var(--border-color)",
                   fontSize: 13
                 }}>
-                  <h4 style={{ margin: "0 0 6px", fontSize: 13, color: "#94a3b8" }}>Jurisdiction & Timeline</h4>
-                  <div><strong style={{ color: "#cbd5e1" }}>State/City:</strong> {selectedComplaint.city}, {selectedComplaint.state}</div>
-                  <div><strong style={{ color: "#cbd5e1" }}>Station:</strong> {selectedComplaint.policeStation || "Cyber Police Station"}</div>
-                  <div><strong style={{ color: "#cbd5e1" }}>Logged:</strong> {formatDate(selectedComplaint.createdAt)}</div>
+                  <h4 style={{ margin: "0 0 6px", fontSize: 13, color: "var(--text-muted)" }}>Jurisdiction & Timeline</h4>
+                  <div><strong style={{ color: "var(--text-main)" }}>State/City:</strong> {selectedComplaint.city}, {selectedComplaint.state}</div>
+                  <div><strong style={{ color: "var(--text-main)" }}>Station:</strong> {selectedComplaint.policeStation || "Cyber Police Station"}</div>
+                  <div><strong style={{ color: "var(--text-main)" }}>Logged:</strong> {formatDate(selectedComplaint.createdAt)}</div>
                 </div>
               </div>
 
               {/* Activity & Investigation Milestones */}
               <div style={{ marginBottom: 20 }}>
-                <h4 style={{ margin: "0 0 10px", fontSize: 14, color: "#38bdf8" }}>
+                <h4 style={{ margin: "0 0 10px", fontSize: 14, color: "var(--accent-secondary)" }}>
                   Investigation Timeline & Milestones
                 </h4>
                 <div style={{
-                  background: "#080e1a",
+                  background: "var(--bg-subtle)",
                   padding: "16px",
                   borderRadius: 10,
-                  border: "1px solid rgba(255, 255, 255, 0.04)"
+                  border: "1px solid var(--border-color)"
                 }}>
                   {(selectedComplaint.updates || []).map((u, i) => (
                     <div
@@ -528,16 +530,16 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                         width: 10,
                         height: 10,
                         borderRadius: "50%",
-                        background: "#38bdf8",
-                        boxShadow: "0 0 10px #38bdf8"
+                        background: "var(--accent-secondary)",
+                        boxShadow: "0 0 10px var(--accent-secondary)"
                       }} />
-                      <div style={{ fontSize: 11, color: "#64748b" }}>
+                      <div style={{ fontSize: 11, color: "var(--text-dim)" }}>
                         {formatDate(u.timestamp)}
                       </div>
-                      <div style={{ fontWeight: 600, color: "#f8fafc", fontSize: 13, marginTop: 2 }}>
+                      <div style={{ fontWeight: 600, color: "var(--text-heading)", fontSize: 13, marginTop: 2 }}>
                         {u.title}
                       </div>
-                      <div style={{ fontSize: 12, color: "#94a3b8", marginTop: 2 }}>
+                      <div style={{ fontSize: 12, color: "var(--text-muted)", marginTop: 2 }}>
                         {u.detail}
                       </div>
                     </div>
@@ -547,12 +549,12 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
 
               {/* Add Supplemental Note / Information */}
               <div style={{
-                background: "rgba(107, 92, 255, 0.05)",
-                border: "1px solid rgba(107, 92, 255, 0.2)",
+                background: "rgba(107, 92, 255, 0.06)",
+                border: "1px solid rgba(107, 92, 255, 0.25)",
                 borderRadius: 10,
                 padding: "14px 16px"
               }}>
-                <h4 style={{ margin: "0 0 6px", fontSize: 13, color: "#c7d2fe" }}>
+                <h4 style={{ margin: "0 0 6px", fontSize: 13, color: "var(--accent-primary)" }}>
                   Add Supplemental Evidence / Statement Note
                 </h4>
                 <form onSubmit={handleAddNoteSubmit}>
@@ -561,11 +563,11 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
                     placeholder="Provide additional transaction IDs, suspect links, or follow-up notes..."
                     value={newNote}
                     onChange={(e) => setNewNote(e.target.value)}
-                    style={{ background: "#060b16", marginBottom: 8, fontSize: 13 }}
+                    style={{ background: "var(--bg-input)", marginBottom: 8, fontSize: 13 }}
                   />
                   <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center" }}>
                     {noteSuccess ? (
-                      <span style={{ fontSize: 12, color: "#34d399" }}>✓ Note appended to investigation log</span>
+                      <span style={{ fontSize: 12, color: "#10b981" }}>✓ Note appended to investigation log</span>
                     ) : <span />}
                     <button
                       type="submit"
@@ -582,8 +584,8 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
             {/* Footer */}
             <div style={{
               padding: "14px 24px",
-              background: "#080e1c",
-              borderTop: "1px solid rgba(255, 255, 255, 0.08)",
+              background: "var(--bg-modal-header)",
+              borderTop: "1px solid var(--border-color)",
               display: "flex",
               justifyContent: "space-between",
               alignItems: "center"
@@ -591,14 +593,8 @@ export default function MyComplaints({ complaints = [], onNew, onTrack, onAddUpd
               <button
                 type="button"
                 onClick={() => window.print()}
-                style={{
-                  background: "transparent",
-                  border: "1px solid rgba(255, 255, 255, 0.15)",
-                  color: "#cbd5e1",
-                  padding: "8px 14px",
-                  borderRadius: 8,
-                  fontSize: 13
-                }}
+                className="btn-secondary"
+                style={{ fontSize: 13 }}
               >
                 🖨️ Print FIR Slip
               </button>

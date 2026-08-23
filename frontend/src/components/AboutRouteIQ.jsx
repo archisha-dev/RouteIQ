@@ -10,18 +10,18 @@ export default function AboutRouteIQ({ onNew }) {
           fontWeight: 700,
           padding: "4px 12px",
           borderRadius: 20,
-          background: "rgba(107, 92, 255, 0.2)",
-          color: "#c7d2fe",
-          border: "1px solid rgba(107, 92, 255, 0.4)",
+          background: "rgba(107, 92, 255, 0.15)",
+          color: "var(--accent-primary)",
+          border: "1px solid rgba(107, 92, 255, 0.3)",
           display: "inline-block",
           marginBottom: 10
         }}>
           ROUTEIQ CYBER INTELLIGENCE ARCHITECTURE
         </span>
-        <h2 style={{ fontSize: 26, margin: "0 0 10px", color: "#ffffff" }}>
+        <h2 style={{ fontSize: 26, margin: "0 0 10px", color: "var(--text-heading)" }}>
           Next-Generation Cyber Crime Classification & Rapid Routing
         </h2>
-        <p style={{ color: "#94a3b8", fontSize: 14, margin: 0, maxWidth: 680, marginInline: "auto", lineHeight: 1.5 }}>
+        <p style={{ color: "var(--text-muted)", fontSize: 14, margin: 0, maxWidth: 680, marginInline: "auto", lineHeight: 1.5 }}>
           RouteIQ bridges the gap between cyber victims and law enforcement by deploying intelligent categorization, instant financial lien notices, and end-to-end evidence pipelines.
         </p>
       </div>
@@ -53,12 +53,13 @@ export default function AboutRouteIQ({ onNew }) {
           <div
             key={i}
             style={{
-              background: "linear-gradient(180deg, #0d1629 0%, #09101f 100%)",
-              border: "1px solid rgba(255, 255, 255, 0.08)",
+              background: "var(--bg-card-gradient)",
+              border: "1px solid var(--border-color)",
               borderRadius: 14,
               padding: "22px",
               display: "flex",
-              gap: 16
+              gap: 16,
+              boxShadow: "var(--shadow-card)"
             }}
           >
             <div style={{
@@ -76,10 +77,10 @@ export default function AboutRouteIQ({ onNew }) {
             </div>
 
             <div>
-              <h3 style={{ margin: "0 0 6px", fontSize: 16, color: "#ffffff" }}>
+              <h3 style={{ margin: "0 0 6px", fontSize: 16, color: "var(--text-heading)" }}>
                 {pillar.title}
               </h3>
-              <p style={{ margin: 0, fontSize: 13, color: "#94a3b8", lineHeight: 1.5 }}>
+              <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)", lineHeight: 1.5 }}>
                 {pillar.desc}
               </p>
             </div>
@@ -89,21 +90,22 @@ export default function AboutRouteIQ({ onNew }) {
 
       {/* CTA Box */}
       <div style={{
-        background: "linear-gradient(135deg, rgba(107, 92, 255, 0.12) 0%, rgba(62, 193, 255, 0.08) 100%)",
-        border: "1px solid rgba(107, 92, 255, 0.25)",
+        background: "var(--hero-bg)",
+        border: "1px solid var(--hero-border)",
         borderRadius: 16,
         padding: "24px 28px",
         display: "flex",
         justifyContent: "space-between",
         alignItems: "center",
         flexWrap: "wrap",
-        gap: 16
+        gap: 16,
+        boxShadow: "var(--shadow-card)"
       }}>
         <div>
-          <h3 style={{ margin: "0 0 6px", fontSize: 18, color: "#ffffff" }}>
+          <h3 style={{ margin: "0 0 6px", fontSize: 18, color: "var(--text-heading)" }}>
             Ready to file or track a cyber complaint?
           </h3>
-          <p style={{ margin: 0, fontSize: 13, color: "#cbd5e1" }}>
+          <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)" }}>
             Our dynamic intake forms adapt directly to the nature of the crime for expedited review.
           </p>
         </div>

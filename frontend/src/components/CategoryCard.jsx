@@ -27,8 +27,8 @@ export default function CategoryCard({ category, onRegister }) {
   return (
     <article
       style={{
-        background: "linear-gradient(180deg, #0d1629 0%, #09101f 100%)",
-        border: "1px solid rgba(255, 255, 255, 0.07)",
+        background: "var(--bg-card-gradient)",
+        border: "1px solid var(--border-color)",
         borderRadius: "14px",
         padding: "18px",
         display: "flex",
@@ -36,17 +36,18 @@ export default function CategoryCard({ category, onRegister }) {
         justifyContent: "space-between",
         transition: "transform 0.2s cubic-bezier(0.4, 0, 0.2, 1), border-color 0.2s, box-shadow 0.2s",
         position: "relative",
-        overflow: "hidden"
+        overflow: "hidden",
+        boxShadow: "var(--shadow-card)"
       }}
       onMouseEnter={(e) => {
         e.currentTarget.style.transform = "translateY(-4px)";
-        e.currentTarget.style.borderColor = "rgba(107, 92, 255, 0.4)";
-        e.currentTarget.style.boxShadow = "0 12px 28px rgba(0, 0, 0, 0.5), 0 0 20px rgba(107, 92, 255, 0.15)";
+        e.currentTarget.style.borderColor = "var(--accent-primary)";
+        e.currentTarget.style.boxShadow = "var(--shadow-modal)";
       }}
       onMouseLeave={(e) => {
         e.currentTarget.style.transform = "translateY(0)";
-        e.currentTarget.style.borderColor = "rgba(255, 255, 255, 0.07)";
-        e.currentTarget.style.boxShadow = "none";
+        e.currentTarget.style.borderColor = "var(--border-color)";
+        e.currentTarget.style.boxShadow = "var(--shadow-card)";
       }}
     >
       <div>
@@ -91,10 +92,10 @@ export default function CategoryCard({ category, onRegister }) {
         </div>
 
         {/* Title & Description */}
-        <h3 style={{ margin: "0 0 8px 0", fontSize: 16, color: "#ffffff", fontWeight: 700 }}>
+        <h3 style={{ margin: "0 0 8px 0", fontSize: 16, color: "var(--text-heading)", fontWeight: 700 }}>
           {category.title}
         </h3>
-        <p style={{ margin: 0, color: "#94a3b8", fontSize: 13, lineHeight: 1.45, minHeight: 56 }}>
+        <p style={{ margin: 0, color: "var(--text-muted)", fontSize: 13, lineHeight: 1.45, minHeight: 56 }}>
           {category.desc}
         </p>
 
@@ -107,16 +108,16 @@ export default function CategoryCard({ category, onRegister }) {
                 fontSize: 11,
                 padding: "2px 6px",
                 borderRadius: 4,
-                background: "rgba(255, 255, 255, 0.04)",
-                color: "#cbd5e1",
-                border: "1px solid rgba(255, 255, 255, 0.04)"
+                background: "var(--pill-bg)",
+                color: "var(--text-main)",
+                border: "1px solid var(--border-color)"
               }}
             >
               {sub}
             </span>
           ))}
           {(category.subtypes || []).length > 2 && (
-            <span style={{ fontSize: 11, color: "#64748b", padding: "2px 4px" }}>
+            <span style={{ fontSize: 11, color: "var(--text-dim)", padding: "2px 4px" }}>
               +{category.subtypes.length - 2} more
             </span>
           )}
@@ -124,7 +125,7 @@ export default function CategoryCard({ category, onRegister }) {
       </div>
 
       {/* Action Button */}
-      <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid rgba(255, 255, 255, 0.05)" }}>
+      <div style={{ marginTop: 16, paddingTop: 12, borderTop: "1px solid var(--border-color)" }}>
         <button
           type="button"
           onClick={() => onRegister(category.id)}
