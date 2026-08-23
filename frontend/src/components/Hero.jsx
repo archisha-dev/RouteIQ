@@ -66,7 +66,30 @@ export default function Hero({ onRegister, onTrack }) {
           Provide accurate details and our AI model will immediately analyze, classify, and route your complaint directly to the specialized cyber cell division.
         </p>
 
+<<<<<<< HEAD
         
+=======
+        {/* Action Button Row */}
+        <div style={{ display: "flex", gap: 12, marginTop: 18, flexWrap: "wrap", alignItems: "center" }}>
+         <button
+  type="button"
+  onClick={onRegister}
+  className="btn-primary"
+  style={{ padding: "10px 20px", fontSize: 14 }}
+>
+  📝 Register New Complaint
+</button>
+
+<button
+            type="button"
+            onClick={onTrack}
+            className="btn-secondary"
+            style={{ padding: "10px 18px", fontSize: 14 }}
+          >
+            🔍 Track Existing Complaint
+          </button>
+        </div>
+>>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
 
          
         {/* Quick Highlights */}
