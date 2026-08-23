@@ -13,34 +13,9 @@ import HelpSupport from "./components/HelpSupport";
 import AboutRouteIQ from "./components/AboutRouteIQ";
 import AuthView, { DEMO_CITIZEN } from "./components/AuthView";
 
-<<<<<<< HEAD
-const LOCAL_KEY = "routeiq_complaints_v2";
+const API_BASE_URL = "http://localhost:5000";
 const THEME_KEY = "routeiq_theme_pref";
 const USER_KEY = "routeiq_auth_user";
-
-function loadComplaintsFromStorage() {
-  try {
-    const raw = localStorage.getItem(LOCAL_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch (err) {
-    console.warn("Failed to load local complaints:", err);
-  }
-  return INITIAL_COMPLAINTS;
-}
-
-function saveComplaintsToStorage(list) {
-  try {
-    localStorage.setItem(LOCAL_KEY, JSON.stringify(list));
-  } catch (err) {
-    console.warn("Failed to save local complaints:", err);
-  }
-}
-=======
-const API_BASE_URL = "http://localhost:5000";
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
 
 function loadThemeFromStorage() {
   try {
@@ -62,24 +37,10 @@ function loadUserFromStorage() {
 }
 
 export default function App() {
-<<<<<<< HEAD
   const [theme, setTheme] = useState(loadThemeFromStorage);
   const [currentUser, setCurrentUser] = useState(loadUserFromStorage);
-  const [view, setView] = useState("dashboard"); // "dashboard" | "my" | "track" | "help" | "about" | "auth"
-=======
-  const [view, setView] = useState("dashboard");
+  const [view, setView] = useState("dashboard"); // "dashboard" | "my" | "track" | "help" | "about" | "auth" | "routeiq"
 
-  // =========================================================
-  // LOGIN / LOGOUT STATE
-  // =========================================================
-
-  const [isLoggedOut, setIsLoggedOut] = useState(false);
-
-  // =========================================================
-  // APPLICATION STATE
-  // =========================================================
-
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
   const [complaints, setComplaints] = useState([]);
   const [modalOpen, setModalOpen] = useState(false);
   const [preselectCategory, setPreselectCategory] = useState(null);
@@ -109,7 +70,6 @@ export default function App() {
     }
   ]);
 
-<<<<<<< HEAD
   // Apply theme to html root
   useEffect(() => {
     document.documentElement.setAttribute("data-theme", theme);
@@ -118,37 +78,9 @@ export default function App() {
     } catch {}
   }, [theme]);
 
-  // Load complaints from storage
-=======
-  // =========================================================
-  // LOGOUT
-  // =========================================================
-
-  const handleLogout = () => {
-    setIsLoggedOut(true);
-
-    // Close any open modals
-    setModalOpen(false);
-    setSuccessModalOpen(false);
-
-    // Return to dashboard state
-    setView("dashboard");
-  };
-
-  // =========================================================
-  // LOGIN AGAIN
-  // =========================================================
-
-  const handleLoginAgain = () => {
-    setIsLoggedOut(false);
-    setView("dashboard");
-  };
-
   // =========================================================
   // LOAD COMPLAINTS FROM FLASK BACKEND
   // =========================================================
-
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
   useEffect(() => {
     const fetchComplaints = async () => {
       try {
@@ -162,15 +94,8 @@ export default function App() {
 
         const formattedComplaints = data.map((complaint) => ({
           ...complaint,
-
-          // Frontend components use "id"
-          // Backend uses "case_id"
           id: complaint.case_id,
-
-          // Make sure matched indicators always exists
           matched_indicators: complaint.matched_indicators || [],
-
-          // Updates are not stored in backend yet
           updates: complaint.updates || []
         }));
 
@@ -188,7 +113,6 @@ export default function App() {
     fetchComplaints();
   }, []);
 
-<<<<<<< HEAD
   const toggleTheme = () => {
     setTheme(prev => (prev === "dark" ? "light" : "dark"));
   };
@@ -225,11 +149,10 @@ export default function App() {
     });
     setView("dashboard");
   };
-=======
+
   // =========================================================
   // OPEN REGISTRATION MODAL
   // =========================================================
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
 
   const handleOpenRegister = (catId = null) => {
     setPreselectCategory(catId);
@@ -247,15 +170,41 @@ export default function App() {
         complaintData
       );
 
+      // Combine title, description, and specific fields (bank, UPI, fraud type) so pattern analysis captures all indicators
+      const specificDetails = complaintData.specificData
+        ? Object.entries(complaintData.specificData)
+            .filter(([_, v]) => v !== undefined && v !== null && v !== "")
+            .map(([k, v]) => `${k}: ${v}`)
+            .join(". ")
+        : "";
+
+      const fullDescription = [
+        complaintData.title,
+        complaintData.description,
+        specificDetails
+      ].filter(Boolean).join(". ");
+
+      const amountVal = 
+        complaintData.specificData?.amountLost || 
+        complaintData.amount || 
+        0;
+
+      const txnIdVal = 
+        complaintData.specificData?.transactionId || 
+        complaintData.specificData?.upiId || 
+        complaintData.txn_id || 
+        "";
+
       const response = await fetch(`${API_BASE_URL}/submit`, {
         method: "POST",
         headers: {
           "Content-Type": "application/json"
         },
         body: JSON.stringify({
-          description: complaintData.description || "",
-          amount: complaintData.amount || 0,
-          txn_id: complaintData.txn_id || ""
+          description: fullDescription || complaintData.description || "",
+          amount: Number(amountVal) || 0,
+          txn_id: String(txnIdVal),
+          category: complaintData.category || ""
         })
       });
 
@@ -375,7 +324,6 @@ export default function App() {
     setView("track");
   };
 
-<<<<<<< HEAD
   // If user is logged out, show Login/Auth view
   if (!currentUser) {
     return (
@@ -395,140 +343,16 @@ export default function App() {
       background: "var(--bg-primary)",
       color: "var(--text-main)"
     }}>
-=======
-  // =========================================================
-  // LOGGED OUT SCREEN
-  // =========================================================
-
-  if (isLoggedOut) {
-    return (
-      <div
-        style={{
-          minHeight: "100vh",
-          background: "#070b14",
-          color: "#f1f5f9",
-          display: "flex",
-          alignItems: "center",
-          justifyContent: "center",
-          padding: 20
-        }}
-      >
-        <div
-          style={{
-            width: "100%",
-            maxWidth: 420,
-            background: "#0d1527",
-            border: "1px solid rgba(255, 255, 255, 0.1)",
-            borderRadius: 18,
-            padding: 32,
-            textAlign: "center",
-            boxShadow:
-              "0 20px 60px rgba(0, 0, 0, 0.6)"
-          }}
-        >
-          {/* Icon */}
-          <div
-            style={{
-              width: 70,
-              height: 70,
-              margin: "0 auto 18px",
-              borderRadius: "50%",
-              background:
-                "linear-gradient(135deg, #6b5cff, #3ec1ff)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 32,
-              boxShadow:
-                "0 0 25px rgba(107, 92, 255, 0.35)"
-            }}
-          >
-            👋
-          </div>
-
-          {/* Title */}
-          <h2
-            style={{
-              margin: "0 0 10px",
-              color: "#ffffff",
-              fontSize: 24
-            }}
-          >
-            You have been logged out
-          </h2>
-
-          {/* Description */}
-          <p
-            style={{
-              margin: "0 0 26px",
-              color: "#94a3b8",
-              fontSize: 14,
-              lineHeight: 1.6
-            }}
-          >
-            Your RouteIQ session has been ended
-            successfully.
-          </p>
-
-          {/* Login Again */}
-          <button
-            type="button"
-            onClick={handleLoginAgain}
-            style={{
-              width: "100%",
-              padding: "12px 18px",
-              border: "none",
-              borderRadius: 9,
-              background:
-                "linear-gradient(135deg, #6b5cff, #3ec1ff)",
-              color: "#ffffff",
-              fontSize: 14,
-              fontWeight: 700,
-              cursor: "pointer",
-              boxShadow:
-                "0 8px 20px rgba(107, 92, 255, 0.25)"
-            }}
-          >
-            Login Again
-          </button>
-        </div>
-      </div>
-    );
-  }
-
-  // =========================================================
-  // MAIN UI
-  // =========================================================
-
-  return (
-    <div
-      style={{
-        display: "flex",
-        minHeight: "100vh",
-        background: "#070b14",
-        color: "#f1f5f9"
-      }}
-    >
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
       {/* Sidebar */}
       <Sidebar
         active={view}
         onChange={(v) => setView(v)}
-<<<<<<< HEAD
         onNew={() => handleOpenRegister(null)}
         complaintsCount={complaints.length}
         currentUser={currentUser}
         theme={theme}
         onToggleTheme={toggleTheme}
         onLogout={handleLogout}
-=======
-        onNew={() =>
-          handleOpenRegister(null)
-        }
-        complaintsCount={
-          complaints.length
-        }
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
       />
 
       {/* Main Content */}
@@ -550,15 +374,11 @@ export default function App() {
           }
           activeView={view}
           notifications={notifications}
-<<<<<<< HEAD
           currentUser={currentUser}
           theme={theme}
           onToggleTheme={toggleTheme}
           onLogout={handleLogout}
           onSwitchAccount={() => setCurrentUser(null)}
-=======
-          onLogout={handleLogout}
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
         />
 
         {/* =====================================================
@@ -567,11 +387,6 @@ export default function App() {
 
         {view === "dashboard" && (
           <div className="fade-in">
-<<<<<<< HEAD
-=======
-
-            {/* Hero */}
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
             <Hero
               onRegister={() =>
                 handleOpenRegister(null)
@@ -581,17 +396,14 @@ export default function App() {
               }
             />
 
-<<<<<<< HEAD
-            
-=======
             {/* Cyber Advisory */}
             <div
               style={{
                 marginTop: 18,
                 background:
-                  "linear-gradient(90deg, rgba(245, 158, 11, 0.12) 0%, rgba(107, 92, 255, 0.08) 100%)",
+                  "var(--advisory-bg)",
                 border:
-                  "1px solid rgba(245, 158, 11, 0.25)",
+                  "1px solid var(--advisory-border)",
                 borderRadius: 12,
                 padding: "12px 18px",
                 display: "flex",
@@ -629,7 +441,7 @@ export default function App() {
 
                   <span
                     style={{
-                      color: "#e2e8f0",
+                      color: "var(--text-main)",
                       fontSize: 13
                     }}
                   >
@@ -650,7 +462,7 @@ export default function App() {
                   background:
                     "transparent",
                   border: "none",
-                  color: "#38bdf8",
+                  color: "var(--accent-secondary)",
                   fontSize: 12,
                   fontWeight: 600,
                   cursor: "pointer"
@@ -659,7 +471,6 @@ export default function App() {
                 Read Safety Guide →
               </button>
             </div>
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
 
             {/* Category Cards */}
             <section
@@ -679,7 +490,6 @@ export default function App() {
                 }}
               >
                 <div>
-<<<<<<< HEAD
                   <h3 id="select-heading" style={{ margin: "0 0 4px", fontSize: 18, color: "var(--text-heading)" }}>
                     Select Category of Complaint
                   </h3>
@@ -703,70 +513,11 @@ export default function App() {
                     onRegister={(id) => handleOpenRegister(id)}
                   />
                 ))}
-=======
-                  <h3
-                    id="select-heading"
-                    style={{
-                      margin:
-                        "0 0 4px",
-                      fontSize: 18,
-                      color: "#ffffff"
-                    }}
-                  >
-                    Select Category of Complaint
-                  </h3>
-
-                  <p
-                    style={{
-                      margin: 0,
-                      color: "#94a3b8",
-                      fontSize: 13
-                    }}
-                  >
-                    Choose the specialized
-                    category below to open
-                    tailored crime parameters
-                    & instant routing forms.
-                  </p>
-                </div>
-
-                <div
-                  style={{
-                    fontSize: 12,
-                    color: "#64748b"
-                  }}
-                >
-                  8 Specialized Wings Available
-                </div>
-              </div>
-
-              {/* Categories Grid */}
-              <div
-                style={{
-                  display: "grid",
-                  gridTemplateColumns:
-                    "repeat(auto-fill, minmax(280px, 1fr))",
-                  gap: 18
-                }}
-              >
-                {CATEGORIES.map(
-                  (category) => (
-                    <CategoryCard
-                      key={category.id}
-                      category={category}
-                      onRegister={(id) =>
-                        handleOpenRegister(id)
-                      }
-                    />
-                  )
-                )}
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
               </div>
             </section>
           </div>
         )}
 
-<<<<<<< HEAD
         {/* ANALYZE & ROUTE VIEW */}
         {view === "routeiq" && (
           <div className="fade-in">
@@ -776,13 +527,10 @@ export default function App() {
           </div>
         )}
 
-        {/* MY COMPLAINTS VIEW */}
-=======
         {/* =====================================================
             MY COMPLAINTS
         ===================================================== */}
 
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
         {view === "my" && (
           <MyComplaints
             complaints={complaints}
@@ -841,7 +589,6 @@ export default function App() {
           />
         )}
 
-<<<<<<< HEAD
         {/* Footer */}
         <footer style={{
           marginTop: 40,
@@ -855,83 +602,16 @@ export default function App() {
           color: "var(--text-dim)",
           fontSize: 12
         }}>
-=======
-        {/* =====================================================
-            FOOTER
-        ===================================================== */}
-
-        <footer
-          style={{
-            marginTop: 40,
-            paddingTop: 20,
-            borderTop:
-              "1px solid rgba(255, 255, 255, 0.05)",
-            display: "flex",
-            justifyContent:
-              "space-between",
-            alignItems: "center",
-            flexWrap: "wrap",
-            gap: 12,
-            color: "#64748b",
-            fontSize: 12
-          }}
-        >
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
           <div>
             © {new Date().getFullYear()}{" "}
             <strong>RouteIQ</strong> — Unified
             Cyber Crime Intelligence &
             Classification Portal.
           </div>
-<<<<<<< HEAD
           <div style={{ display: "flex", gap: 16 }}>
             <span style={{ cursor: "pointer", color: "var(--text-muted)" }} onClick={() => setView("help")}>Emergency 1930</span>
             <span style={{ cursor: "pointer", color: "var(--text-muted)" }} onClick={() => setView("about")}>Privacy & Security</span>
             <span style={{ cursor: "pointer", color: "var(--text-muted)" }} onClick={() => setView("dashboard")}>Portal Home</span>
-=======
-
-          <div
-            style={{
-              display: "flex",
-              gap: 16
-            }}
-          >
-            <span
-              style={{
-                cursor: "pointer",
-                color: "#94a3b8"
-              }}
-              onClick={() =>
-                setView("help")
-              }
-            >
-              Emergency 1930
-            </span>
-
-            <span
-              style={{
-                cursor: "pointer",
-                color: "#94a3b8"
-              }}
-              onClick={() =>
-                setView("about")
-              }
-            >
-              Privacy & Security
-            </span>
-
-            <span
-              style={{
-                cursor: "pointer",
-                color: "#94a3b8"
-              }}
-              onClick={() =>
-                setView("dashboard")
-              }
-            >
-              Portal Home
-            </span>
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
           </div>
         </footer>
       </main>
@@ -946,14 +626,8 @@ export default function App() {
           setModalOpen(false)
         }
         onSubmit={handleFormSubmit}
-<<<<<<< HEAD
         prefillCategory={preselectCategory}
         currentUser={currentUser}
-=======
-        prefillCategory={
-          preselectCategory
-        }
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
       />
 
       {/* =====================================================

@@ -67,18 +67,6 @@ export default function SuccessModal({
 
   // =========================================================
   // MATCHED INDICATORS
-  //
-  // Supports:
-  // 1. Array
-  //    ["pothole", "damaged road"]
-  //
-  // 2. JSON string
-  //    '["pothole", "damaged road"]'
-  //
-  // 3. Comma-separated string
-  //    "pothole, damaged road"
-  //
-  // 4. Alternate backend names
   // =========================================================
   const getMatchedIndicators = () => {
     const raw =
@@ -150,13 +138,11 @@ export default function SuccessModal({
 
   // =========================================================
   // DEBUG
-  // Remove these console logs later if you want.
   // =========================================================
   console.log("SuccessModal complaint:", complaint);
   console.log("Matched indicators:", matchedIndicators);
 
   return (
-<<<<<<< HEAD
     <div style={{
       position: "fixed",
       inset: 0,
@@ -166,11 +152,14 @@ export default function SuccessModal({
       alignItems: "center",
       justifyContent: "center",
       zIndex: 1100,
-      padding: 16
+      padding: 16,
+      overflowY: "auto"
     }}>
       <div className="modal-animate" style={{
-        width: 620,
+        width: 700,
         maxWidth: "100%",
+        maxHeight: "95vh",
+        overflowY: "auto",
         background: "var(--bg-modal)",
         borderRadius: 16,
         border: "1px solid rgba(16, 185, 129, 0.35)",
@@ -204,86 +193,7 @@ export default function SuccessModal({
             Complaint Successfully Registered!
           </h3>
           <p style={{ margin: 0, fontSize: 13, color: "var(--text-muted)" }}>
-            Your complaint has been validated, assigned an official FIR acknowledgment reference, and routed to the cyber investigation wing.
-=======
-    <div
-      style={{
-        position: "fixed",
-        inset: 0,
-        background: "rgba(3, 7, 18, 0.88)",
-        backdropFilter: "blur(10px)",
-        display: "flex",
-        alignItems: "center",
-        justifyContent: "center",
-        zIndex: 1100,
-        padding: 16,
-        overflowY: "auto"
-      }}
-    >
-      <div
-        className="modal-animate"
-        style={{
-          width: 700,
-          maxWidth: "100%",
-          maxHeight: "95vh",
-          overflowY: "auto",
-          background: "#0d1527",
-          borderRadius: 16,
-          border: "1px solid rgba(16, 185, 129, 0.3)",
-          boxShadow:
-            "0 25px 60px rgba(0, 0, 0, 0.9), 0 0 35px rgba(16, 185, 129, 0.2)",
-          color: "#f1f5f9"
-        }}
-      >
-        {/* =====================================================
-            SUCCESS HEADER
-        ====================================================== */}
-        <div
-          style={{
-            background:
-              "linear-gradient(135deg, rgba(16, 185, 129, 0.15), rgba(6, 78, 59, 0.3))",
-            padding: "24px 20px",
-            textAlign: "center",
-            borderBottom: "1px solid rgba(16, 185, 129, 0.2)"
-          }}
-        >
-          <div
-            style={{
-              width: 56,
-              height: 56,
-              borderRadius: "50%",
-              background: "linear-gradient(135deg, #10b981, #059669)",
-              display: "flex",
-              alignItems: "center",
-              justifyContent: "center",
-              fontSize: 28,
-              margin: "0 auto 12px",
-              boxShadow: "0 0 25px rgba(16, 185, 129, 0.5)"
-            }}
-          >
-            ✓
-          </div>
-
-          <h3
-            style={{
-              margin: "0 0 6px",
-              fontSize: 20,
-              color: "#ffffff"
-            }}
-          >
-            Complaint Successfully Registered!
-          </h3>
-
-          <p
-            style={{
-              margin: 0,
-              fontSize: 13,
-              color: "#94a3b8"
-            }}
-          >
-            Your complaint has been analyzed by RouteIQ and routed to the
-            appropriate department.
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
+            Your complaint has been analyzed by RouteIQ and routed to the appropriate department.
           </p>
         </div>
 
@@ -308,35 +218,11 @@ export default function SuccessModal({
             }}
           >
             <div>
-<<<<<<< HEAD
               <div style={{ fontSize: 11, color: "var(--text-muted)", textTransform: "uppercase", letterSpacing: "0.05em", fontWeight: 600 }}>
-                Unique Tracking Reference
-              </div>
-              <div style={{ fontSize: 20, fontWeight: 700, color: "var(--accent-secondary)", letterSpacing: "0.02em" }}>
-                {complaint.id}
-=======
-              <div
-                style={{
-                  fontSize: 11,
-                  color: "#94a3b8",
-                  textTransform: "uppercase",
-                  letterSpacing: "0.05em",
-                  fontWeight: 600
-                }}
-              >
                 Case ID
               </div>
-
-              <div
-                style={{
-                  fontSize: 20,
-                  fontWeight: 700,
-                  color: "#38bdf8",
-                  letterSpacing: "0.02em"
-                }}
-              >
+              <div style={{ fontSize: 20, fontWeight: 700, color: "var(--accent-secondary)", letterSpacing: "0.02em" }}>
                 {caseId}
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
               </div>
             </div>
 
@@ -346,17 +232,9 @@ export default function SuccessModal({
               style={{
                 padding: "8px 14px",
                 borderRadius: 8,
-<<<<<<< HEAD
                 background: copied ? "#10b981" : "var(--pill-bg)",
                 color: copied ? "#ffffff" : "var(--text-main)",
                 border: "1px solid var(--border-color)",
-=======
-                background: copied
-                  ? "#10b981"
-                  : "rgba(255, 255, 255, 0.1)",
-                color: "#ffffff",
-                border: "none",
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
                 fontSize: 12,
                 fontWeight: 600,
                 cursor: "pointer"
@@ -366,49 +244,6 @@ export default function SuccessModal({
             </button>
           </div>
 
-<<<<<<< HEAD
-          {/* Key Parameters Grid */}
-          <div style={{
-            display: "grid",
-            gridTemplateColumns: "1fr 1fr",
-            gap: 12,
-            background: "var(--bg-subtle)",
-            padding: 14,
-            borderRadius: 10,
-            border: "1px solid var(--border-color)",
-            fontSize: 13,
-            marginBottom: 18
-          }}>
-            <div>
-              <span style={{ color: "var(--text-dim)" }}>FIR / Acknowledgment No:</span>
-              <div style={{ fontWeight: 600, color: "var(--text-heading)" }}>{complaint.ackNumber}</div>
-            </div>
-            <div>
-              <span style={{ color: "var(--text-dim)" }}>Category:</span>
-              <div style={{ fontWeight: 600, color: "var(--accent-primary)" }}>{complaint.categoryTitle}</div>
-            </div>
-            <div>
-              <span style={{ color: "var(--text-dim)" }}>Assigned Division:</span>
-              <div style={{ fontWeight: 600, color: "var(--text-main)" }}>{complaint.department}</div>
-            </div>
-            <div>
-              <span style={{ color: "var(--text-dim)" }}>Investigating Officer:</span>
-              <div style={{ fontWeight: 600, color: "#10b981" }}>{complaint.assignedOfficer}</div>
-            </div>
-            <div>
-              <span style={{ color: "var(--text-dim)" }}>Priority Status:</span>
-              <span style={{
-                display: "inline-block",
-                padding: "2px 8px",
-                borderRadius: 10,
-                fontSize: 11,
-                fontWeight: 700,
-                background: complaint.priority === "Critical" ? "rgba(239, 68, 68, 0.15)" : "rgba(245, 158, 11, 0.15)",
-                color: complaint.priority === "Critical" ? "#ef4444" : "#d97706",
-                marginTop: 2
-              }}>
-                {complaint.priority} Priority
-=======
           {/* ===================================================
               BACKEND RESULTS
           ==================================================== */}
@@ -417,10 +252,10 @@ export default function SuccessModal({
               display: "grid",
               gridTemplateColumns: "1fr 1fr",
               gap: 12,
-              background: "rgba(255, 255, 255, 0.02)",
+              background: "var(--bg-subtle)",
               padding: 14,
               borderRadius: 10,
-              border: "1px solid rgba(255, 255, 255, 0.05)",
+              border: "1px solid var(--border-color)",
               marginBottom: 18
             }}
           >
@@ -428,18 +263,17 @@ export default function SuccessModal({
             <div>
               <span
                 style={{
-                  color: "#64748b",
+                  color: "var(--text-dim)",
                   fontSize: 12
                 }}
               >
                 Category
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
               </span>
 
               <div
                 style={{
                   fontWeight: 600,
-                  color: "#a5b4fc",
+                  color: "var(--accent-primary)",
                   marginTop: 4
                 }}
               >
@@ -451,26 +285,9 @@ export default function SuccessModal({
 
             {/* CONFIDENCE */}
             <div>
-<<<<<<< HEAD
-              <span style={{ color: "var(--text-dim)" }}>SMS / Email Alert:</span>
-              <div style={{ color: "var(--accent-secondary)", fontWeight: 500 }}>Dispatched ✓</div>
-            </div>
-          </div>
-
-          <div style={{
-            fontSize: 12,
-            color: "var(--text-muted)",
-            background: "var(--bg-subtle)",
-            padding: "10px 14px",
-            borderRadius: 8,
-            border: "1px solid var(--border-color)",
-            marginBottom: 20
-          }}>
-            💡 <strong>Next Step:</strong> Our cyber cell has initiated preliminary verification. You will receive real-time SMS updates. You can track this case anytime using your Tracking ID.
-=======
               <span
                 style={{
-                  color: "#64748b",
+                  color: "var(--text-dim)",
                   fontSize: 12
                 }}
               >
@@ -495,7 +312,7 @@ export default function SuccessModal({
             <div>
               <span
                 style={{
-                  color: "#64748b",
+                  color: "var(--text-dim)",
                   fontSize: 12
                 }}
               >
@@ -520,7 +337,7 @@ export default function SuccessModal({
             <div>
               <span
                 style={{
-                  color: "#64748b",
+                  color: "var(--text-dim)",
                   fontSize: 12
                 }}
               >
@@ -544,7 +361,7 @@ export default function SuccessModal({
             <div>
               <span
                 style={{
-                  color: "#64748b",
+                  color: "var(--text-dim)",
                   fontSize: 12
                 }}
               >
@@ -554,7 +371,7 @@ export default function SuccessModal({
               <div
                 style={{
                   fontWeight: 600,
-                  color: "#e2e8f0",
+                  color: "var(--text-main)",
                   marginTop: 4
                 }}
               >
@@ -566,7 +383,7 @@ export default function SuccessModal({
             <div>
               <span
                 style={{
-                  color: "#64748b",
+                  color: "var(--text-dim)",
                   fontSize: 12
                 }}
               >
@@ -576,7 +393,7 @@ export default function SuccessModal({
               <div
                 style={{
                   fontWeight: 600,
-                  color: "#cbd5e1",
+                  color: "var(--text-muted)",
                   marginTop: 4,
                   fontSize: 12
                 }}
@@ -617,7 +434,7 @@ export default function SuccessModal({
               <div
                 style={{
                   fontSize: 12,
-                  color: "#94a3b8",
+                  color: "var(--text-muted)",
                   fontWeight: 700,
                   textTransform: "uppercase",
                   letterSpacing: "0.04em"
@@ -684,7 +501,7 @@ export default function SuccessModal({
             ) : (
               <div
                 style={{
-                  color: "#64748b",
+                  color: "var(--text-dim)",
                   fontSize: 13,
                   padding: "6px 0"
                 }}
@@ -692,7 +509,6 @@ export default function SuccessModal({
                 No specific indicators matched.
               </div>
             )}
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
           </div>
 
           {/* ===================================================
@@ -701,10 +517,11 @@ export default function SuccessModal({
           <div
             style={{
               fontSize: 12,
-              color: "#94a3b8",
-              background: "rgba(255, 255, 255, 0.02)",
+              color: "var(--text-muted)",
+              background: "var(--bg-subtle)",
               padding: "10px 14px",
               borderRadius: 8,
+              border: "1px solid var(--border-color)",
               marginBottom: 20
             }}
           >
@@ -763,22 +580,8 @@ export default function SuccessModal({
             <button
               type="button"
               onClick={handlePrint}
-<<<<<<< HEAD
               className="btn-secondary"
               style={{ padding: "10px 14px", fontSize: 13 }}
-=======
-              style={{
-                padding: "10px 14px",
-                borderRadius: 10,
-                background: "rgba(255, 255, 255, 0.05)",
-                border:
-                  "1px solid rgba(255, 255, 255, 0.1)",
-                color: "#cbd5e1",
-                fontSize: 13,
-                fontWeight: 500,
-                cursor: "pointer"
-              }}
->>>>>>> b1bbb415bca857c435dd8a01983ad764e4cc79cc
             >
               🖨️ Print Slip
             </button>

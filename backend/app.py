@@ -4,12 +4,10 @@ RouteIQ - Flask Backend
 Run with: python app.py
 
 Frontend:
-http://localhost:5173
+http://localhost:5173 / http://localhost:5174
 
 Backend:
 http://127.0.0.1:5000
-
-This version matches the original RouteIQ App.jsx frontend.
 
 Authentication:
     Frontend-only login/logout state.
@@ -19,14 +17,6 @@ Case ID format:
     RIQ2026-001
     RIQ2026-002
     RIQ2026-003
-    ...
-
-The numeric SQLite ID is kept internally, while the frontend
-receives the formatted RouteIQ Case ID.
-
-Owner: Archisha (integration).
-Each teammate owns one imported module below -
-see classifier.py, scoring.py, routing.py.
 """
 
 from flask import Flask, request, jsonify
@@ -49,26 +39,10 @@ DB_NAME = "routeiq.db"
 
 
 # =========================================================
-# CORS
-# =========================================================
-#
-# React frontend runs on port 5173.
-# Flask backend runs on port 5000.
-#
-# This allows the frontend to communicate with Flask.
+# CORS - Allow all origins so frontend on any port connects
 # =========================================================
 
-CORS(
-    app,
-    resources={
-        r"/*": {
-            "origins": [
-                "http://localhost:5173",
-                "http://127.0.0.1:5173"
-            ]
-        }
-    }
-)
+CORS(app, resources={r"/*": {"origins": "*"}})
 
 
 # =========================================================
@@ -76,21 +50,8 @@ CORS(
 # =========================================================
 
 def format_case_id(database_id):
-    """
-    Convert SQLite numeric ID into RouteIQ Case ID.
-
-    Examples:
-
-        1  -> RIQ2026-001
-        2  -> RIQ2026-002
-        9  -> RIQ2026-009
-        10 -> RIQ2026-010
-
-    The year is taken from the current system date.
-    """
-
+    """Convert SQLite numeric ID into RouteIQ Case ID."""
     year = datetime.now().year
-
     return f"RIQ{year}-{int(database_id):03d}"
 
 
@@ -99,24 +60,7 @@ def format_case_id(database_id):
 # =========================================================
 
 def init_db():
-
     conn = sqlite3.connect(DB_NAME)
-
-    # -----------------------------------------------------
-    # Complaints table
-    # -----------------------------------------------------
-    #
-    # IMPORTANT:
-    # We keep the existing database structure.
-    #
-    # The SQLite "id" remains the internal primary key.
-    # The frontend receives a formatted case_id such as:
-    #
-    # RIQ2026-001
-    #
-    # We do NOT need to add another database column.
-    # -----------------------------------------------------
-
     conn.execute("""
         CREATE TABLE IF NOT EXISTS complaints (
             id INTEGER PRIMARY KEY AUTOINCREMENT,
@@ -130,7 +74,12 @@ def init_db():
             timestamp TEXT
         )
     """)
-
+    # Add optional columns if they do not already exist
+    for col, col_type in [("pattern_score", "REAL"), ("matched_indicators", "TEXT")]:
+        try:
+            conn.execute(f"ALTER TABLE complaints ADD COLUMN {col} {col_type}")
+        except sqlite3.OperationalError:
+            pass
     conn.commit()
     conn.close()
 
@@ -141,75 +90,45 @@ def init_db():
 
 @app.route("/submit", methods=["POST"])
 def submit_complaint():
-
-    # -----------------------------------------------------
-    # READ REQUEST DATA
-    # -----------------------------------------------------
-
     data = request.get_json(silent=True) or {}
 
-    description = data.get(
-        "description",
-        ""
-    )
+    description = data.get("description", "")
+    amount = float(data.get("amount", 0) or 0)
+    txn_id = data.get("txn_id", "")
 
-    amount = data.get(
-        "amount",
-        0
-    )
-
-    txn_id = data.get(
-        "txn_id",
-        ""
-    )
-
-    # -----------------------------------------------------
     # 1. AI CLASSIFICATION
-    # -----------------------------------------------------
+    category, ml_confidence = predict_category(description)
+    if not category or category == "Unknown":
+        category = data.get("category", "financial")
 
-    category, ml_confidence = predict_category(
-        description
-    )
-
-    # -----------------------------------------------------
-    # 2. CONFIDENCE SCORE
-    # -----------------------------------------------------
-
-    confidence, matched_indicators = confidence_score(
+    # 2. PATTERN SCORE & MATCHED INDICATORS
+    pattern_score, matched_indicators = confidence_score(
         description,
         amount,
         category
     )
 
-    # -----------------------------------------------------
     # 3. RECOVERABILITY SCORE
-    # -----------------------------------------------------
-
     recoverability, recovery_level = recoverability_score(
         category,
         datetime.now().isoformat()
     )
 
-    # -----------------------------------------------------
     # 4. DEPARTMENT ROUTING
-    # -----------------------------------------------------
+    department = route_department(category)
 
-    department = route_department(
-        category
-    )
-
-    # -----------------------------------------------------
     # 5. TIMESTAMP
-    # -----------------------------------------------------
-
     timestamp = datetime.now().isoformat()
 
-    # -----------------------------------------------------
+    # Calculate model confidence percentage
+    conf_val = float(ml_confidence or 0.75)
+    if conf_val <= 1.0:
+        model_conf_pct = round(conf_val * 100, 1)
+    else:
+        model_conf_pct = round(conf_val, 1)
+
     # 6. SAVE COMPLAINT TO DATABASE
-    # -----------------------------------------------------
-
     conn = sqlite3.connect(DB_NAME)
-
     cursor = conn.execute(
         """
         INSERT INTO complaints
@@ -219,90 +138,46 @@ def submit_complaint():
             amount,
             txn_id,
             confidence_score,
+            pattern_score,
+            matched_indicators,
             recoverability_score,
             department,
             timestamp
         )
-        VALUES (?, ?, ?, ?, ?, ?, ?, ?)
+        VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
         """,
         (
             category,
             description,
             amount,
             txn_id,
-            confidence,
+            model_conf_pct,
+            pattern_score,
+            ", ".join(matched_indicators),
             recoverability,
             department,
             timestamp
         )
     )
 
-    # -----------------------------------------------------
-    # GET SQLITE INTERNAL ID
-    # -----------------------------------------------------
-
     database_id = cursor.lastrowid
-
     conn.commit()
     conn.close()
 
-    # -----------------------------------------------------
-    # CREATE USER-FACING ROUTEIQ CASE ID
-    # -----------------------------------------------------
-
-    case_id = format_case_id(
-        database_id
-    )
-
-    # -----------------------------------------------------
-    # 7. RETURN RESPONSE
-    # -----------------------------------------------------
-    #
-    # App.jsx expects:
-    #
-    # result.case_id
-    # result.category
-    # result.confidence_score
-    # result.pattern_score
-    # result.matched_indicators
-    # result.recoverability_score
-    # result.department
-    # result.timestamp
-    #
-    # pattern_score is not returned because your current
-    # scoring.py does not provide it.
-    # -----------------------------------------------------
+    case_id = format_case_id(database_id)
 
     return jsonify({
         "success": True,
-
-        # IMPORTANT:
-        # This is now RIQ2026-001 instead of 1.
         "case_id": case_id,
-
         "category": category,
-
-        "ml_confidence": round(
-            ml_confidence,
-            2
-        ),
-
-        "confidence_score": confidence,
-
-        "matched_indicators":
-            matched_indicators,
-
-        "recoverability_score":
-            recoverability,
-
-        "recovery_level":
-            recovery_level,
-
-        "department":
-            department,
-
-        "timestamp":
-            timestamp
+        "ml_confidence": round(conf_val, 2),
+        "confidence_score": model_conf_pct,
+        "pattern_score": pattern_score,
+        "matched_indicators": matched_indicators,
+        "recoverability_score": recoverability,
+        "recovery_level": recovery_level,
+        "department": department,
+        "timestamp": timestamp
     }), 201
 
 
@@ -312,27 +187,12 @@ def submit_complaint():
 
 @app.route("/history", methods=["GET"])
 def get_history():
-
     conn = sqlite3.connect(DB_NAME)
-
     conn.row_factory = sqlite3.Row
-
-    # -----------------------------------------------------
-    # Get all complaints
-    # -----------------------------------------------------
 
     rows = conn.execute(
         """
-        SELECT
-            id,
-            category,
-            description,
-            amount,
-            txn_id,
-            confidence_score,
-            recoverability_score,
-            department,
-            timestamp
+        SELECT *
         FROM complaints
         ORDER BY id DESC
         """
@@ -340,40 +200,32 @@ def get_history():
 
     conn.close()
 
-    # -----------------------------------------------------
-    # Format every database ID as a RouteIQ Case ID
-    # -----------------------------------------------------
-    #
-    # Example:
-    #
-    # database id 2
-    #        ↓
-    # RIQ2026-002
-    #
-    # database id 1
-    #        ↓
-    # RIQ2026-001
-    # -----------------------------------------------------
-
     formatted_history = []
 
     for row in rows:
-
         complaint = dict(row)
-
         database_id = complaint.get("id")
+        complaint["case_id"] = format_case_id(database_id)
 
-        complaint["case_id"] = format_case_id(
-            database_id
-        )
+        # Ensure pattern score and matched indicators exist
+        desc = complaint.get("description", "")
+        amt = complaint.get("amount", 0)
+        cat = complaint.get("category", "financial")
 
-        formatted_history.append(
-            complaint
-        )
+        pat_score, indicators = confidence_score(desc, amt, cat)
+        if not complaint.get("pattern_score"):
+            complaint["pattern_score"] = pat_score
 
-    return jsonify(
-        formatted_history
-    )
+        if not complaint.get("matched_indicators"):
+            complaint["matched_indicators"] = indicators
+        elif isinstance(complaint["matched_indicators"], str):
+            complaint["matched_indicators"] = [
+                i.strip() for i in complaint["matched_indicators"].split(",") if i.strip()
+            ]
+
+        formatted_history.append(complaint)
+
+    return jsonify(formatted_history)
 
 
 # =========================================================
@@ -382,56 +234,23 @@ def get_history():
 
 @app.route("/", methods=["GET"])
 def health_check():
-
     return jsonify({
         "status": "RouteIQ backend running",
         "authentication": "frontend-only"
     })
 
 
-# =========================================================
-# OPTIONAL DATABASE CHECK
-# =========================================================
-
 @app.route("/health", methods=["GET"])
 def health():
-
     try:
-
         conn = sqlite3.connect(DB_NAME)
-
-        conn.execute(
-            "SELECT 1"
-        ).fetchone()
-
+        conn.execute("SELECT 1").fetchone()
         conn.close()
+        return jsonify({"success": True, "database": "connected"})
+    except Exception as e:
+        return jsonify({"success": False, "error": str(e)}), 500
 
-        return jsonify({
-            "success": True,
-            "backend": "running",
-            "database": "connected"
-        })
-
-    except Exception as error:
-
-        return jsonify({
-            "success": False,
-            "backend": "running",
-            "database": "error",
-            "message": str(error)
-        }), 500
-
-
-# =========================================================
-# START SERVER
-# =========================================================
 
 if __name__ == "__main__":
-
     init_db()
-
-    app.run(
-        host="127.0.0.1",
-        port=5000,
-        debug=True
-    )
+    app.run(host="127.0.0.1", port=5000, debug=True)
